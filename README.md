@@ -12,7 +12,7 @@ clouds of rooms, which serve as a reference for a sonar-only room scan.
 
 All three are **active ranging** methods. They send out a signal, wait for the echo and turn the delay into a distance:
 
-$$R = \frac{c\,\tau}{2}$$
+$$R = \frac{c \tau}{2}$$
 
 $R$ is the distance, $\tau$ the time between sending and receiving, and $c$ the speed of the wave. The factor 2 is there because the
 signal travels to the object and back.
