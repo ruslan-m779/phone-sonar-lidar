@@ -1,0 +1,270 @@
+{
+ "perfect tracking": [
+  {
+   "spots": [
+    {
+     "found": {
+      "x = 0": 0.0,
+      "x = L": -0.0,
+      "y = 0": -0.1,
+      "y = L": 0.1,
+      "floor": -0.0,
+      "ceiling": 0.0
+     },
+     "other": 1,
+     "height_m": 2.5
+    },
+    {
+     "found": {
+      "x = 0": 0.1,
+      "x = L": 0.3,
+      "y = 0": 0.2,
+      "y = L": 0.2,
+      "floor": 0.0,
+      "ceiling": -0.0
+     },
+     "other": 0,
+     "height_m": 2.5
+    },
+    {
+     "found": {
+      "x = 0": 0.1,
+      "x = L": -0.1,
+      "y = 0": 0.0,
+      "y = L": -0.0,
+      "floor": -0.0,
+      "ceiling": 0.0
+     },
+     "other": 0,
+     "height_m": 2.5
+    }
+   ],
+   "area_m2": 22.6,
+   "true_area_m2": 22.54,
+   "overlap": 0.99,
+   "duration_s": 102.16
+  },
+  {
+   "spots": [
+    {
+     "found": {
+      "x = 0": 0.1,
+      "x = L": -0.1,
+      "y = 0": -0.1,
+      "y = L": 0.1,
+      "floor": 0.0,
+      "ceiling": -0.0
+     },
+     "other": 2,
+     "height_m": 2.5
+    },
+    {
+     "found": {
+      "x = 0": 0.1,
+      "x = L": -0.1,
+      "y = 0": 0.2,
+      "y = L": 0.2,
+      "floor": 0.0,
+      "ceiling": -0.0
+     },
+     "other": 0,
+     "height_m": 2.5
+    },
+    {
+     "found": {
+      "x = 0": 0.0,
+      "x = L": -0.0,
+      "y = 0": 0.0,
+      "y = L": -0.0,
+      "floor": -0.0,
+      "ceiling": 0.0
+     },
+     "other": 0,
+     "height_m": 2.5
+    }
+   ],
+   "area_m2": 22.6,
+   "true_area_m2": 22.54,
+   "overlap": 0.991,
+   "duration_s": 102.16
+  },
+  {
+   "spots": [
+    {
+     "found": {
+      "x = 0": 0.0,
+      "x = L": -0.0,
+      "y = 0": -0.1,
+      "y = L": 0.1,
+      "floor": 0.0,
+      "ceiling": -0.0
+     },
+     "other": 1,
+     "height_m": 2.5
+    },
+    {
+     "found": {
+      "x = 0": 0.2,
+      "x = L": 0.2,
+      "y = 0": 0.2,
+      "y = L": 0.2,
+      "floor": -0.0,
+      "ceiling": 0.0
+     },
+     "other": 0,
+     "height_m": 2.5
+    },
+    {
+     "found": {
+      "x = 0": 0.1,
+      "x = L": 0.3,
+      "y = 0": 0.0,
+      "y = L": -0.0,
+      "floor": -0.0,
+      "ceiling": 0.0
+     },
+     "other": 0,
+     "height_m": 2.5
+    }
+   ],
+   "area_m2": 22.61,
+   "true_area_m2": 22.54,
+   "overlap": 0.99,
+   "duration_s": 102.16
+  }
+ ],
+ "realistic tracking": [
+  {
+   "spots": [
+    {
+     "found": {
+      "x = 0": 0.2,
+      "x = L": -0.2,
+      "y = 0": -0.1,
+      "y = L": 0.5,
+      "floor": -1.2,
+      "ceiling": 0.8
+     },
+     "other": 2,
+     "height_m": 2.496
+    },
+    {
+     "found": {
+      "x = 0": 0.4,
+      "x = L": -0.0,
+      "y = 0": -0.2,
+      "y = L": 0.6,
+      "floor": 0.0,
+      "ceiling": -0.4
+     },
+     "other": 0,
+     "height_m": 2.496
+    },
+    {
+     "found": {
+      "x = 0": -0.6,
+      "x = L": -0.2,
+      "y = 0": -0.8,
+      "y = L": -1.6,
+      "floor": -1.2,
+      "ceiling": 1.6
+     },
+     "other": 1,
+     "height_m": 2.504
+    }
+   ],
+   "area_m2": 22.75,
+   "true_area_m2": 22.54,
+   "overlap": 0.954,
+   "duration_s": 102.16
+  },
+  {
+   "spots": [
+    {
+     "found": {
+      "x = 0": -0.0,
+      "x = L": 0.0,
+      "y = 0": 0.7,
+      "y = L": 2.1,
+      "floor": -1.2,
+      "ceiling": 0.4
+     },
+     "other": 1,
+     "height_m": 2.492
+    },
+    {
+     "found": {
+      "x = 0": -0.1,
+      "x = L": 0.1,
+      "y = 0": -0.2,
+      "y = L": 0.6,
+      "floor": 0.4,
+      "ceiling": -0.0
+     },
+     "other": 0,
+     "height_m": 2.504
+    },
+    {
+     "found": {
+      "x = 0": -0.5,
+      "x = L": 0.5,
+      "y = 0": 0.0,
+      "y = L": -0.4,
+      "floor": -0.4,
+      "ceiling": 1.2
+     },
+     "other": 0,
+     "height_m": 2.508
+    }
+   ],
+   "area_m2": 22.78,
+   "true_area_m2": 22.54,
+   "overlap": 0.96,
+   "duration_s": 102.16
+  },
+  {
+   "spots": [
+    {
+     "found": {
+      "x = 0": 0.3,
+      "x = L": 0.5,
+      "y = 0": 1.1,
+      "y = L": 2.1,
+      "floor": 0.0,
+      "ceiling": -0.8
+     },
+     "other": 0,
+     "height_m": 2.492
+    },
+    {
+     "found": {
+      "x = 0": 0.3,
+      "x = L": 2.9,
+      "y = 0": 0.6,
+      "y = L": -0.2,
+      "floor": -0.0,
+      "ceiling": -0.4
+     },
+     "other": 0,
+     "height_m": 2.496
+    },
+    {
+     "found": {
+      "x = 0": -0.4,
+      "x = L": -0.0,
+      "y = 0": -0.8,
+      "y = L": -1.2,
+      "floor": 0.4,
+      "ceiling": 0.4
+     },
+     "other": 2,
+     "height_m": 2.508
+    }
+   ],
+   "area_m2": 22.94,
+   "true_area_m2": 22.54,
+   "overlap": 0.945,
+   "duration_s": 102.16
+  }
+ ]
+}

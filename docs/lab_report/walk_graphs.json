@@ -1,0 +1,20 @@
+{
+ "C": {
+  "duration": 60.0,
+  "moving": 49.64,
+  "nearest": 1.06,
+  "farthest": 4.02,
+  "typical_speed": 0.25,
+  "largest_speed_2s": 0.53,
+  "largest_speed_1s": 0.64
+ },
+ "E": {
+  "duration": 86.04,
+  "moving": 60.24,
+  "nearest": 0.63,
+  "farthest": 4.09,
+  "typical_speed": 0.34,
+  "largest_speed_2s": 0.78,
+  "largest_speed_1s": 1.56
+ }
+}

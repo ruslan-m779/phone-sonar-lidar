@@ -1,0 +1,99 @@
+{
+ "points": 5851,
+ "Left wall": {
+  "points": 481,
+  "median_m": -1.802,
+  "passes": [
+   {
+    "time_s": 148,
+    "points": 370,
+    "median_m": -1.802
+   },
+   {
+    "time_s": 485,
+    "points": 107,
+    "median_m": -1.666
+   }
+  ]
+ },
+ "Right wall, near part": {
+  "points": 497,
+  "median_m": 1.676,
+  "passes": [
+   {
+    "time_s": 101,
+    "points": 87,
+    "median_m": 1.692
+   },
+   {
+    "time_s": 228,
+    "points": 410,
+    "median_m": 1.669
+   }
+  ]
+ },
+ "Right wall, far part": {
+  "points": 186,
+  "median_m": 1.959,
+  "passes": [
+   {
+    "time_s": 299,
+    "points": 186,
+    "median_m": 1.959
+   }
+  ]
+ },
+ "Near wall": {
+  "points": 274,
+  "median_m": -1.736,
+  "passes": [
+   {
+    "time_s": 110,
+    "points": 22,
+    "median_m": -1.683
+   },
+   {
+    "time_s": 204,
+    "points": 252,
+    "median_m": -1.736
+   }
+  ]
+ },
+ "Ceiling, near part": {
+  "points": 90,
+  "median_m": 2.065,
+  "passes": [
+   {
+    "time_s": 127,
+    "points": 47,
+    "median_m": 2.059
+   },
+   {
+    "time_s": 212,
+    "points": 23,
+    "median_m": 2.101
+   },
+   {
+    "time_s": 333,
+    "points": 20,
+    "median_m": 2.107
+   }
+  ]
+ },
+ "Ceiling, far part": {
+  "points": 252,
+  "median_m": 1.375,
+  "passes": [
+   {
+    "time_s": 319,
+    "points": 230,
+    "median_m": 1.373
+   },
+   {
+    "time_s": 412,
+    "points": 17,
+    "median_m": 1.472
+   }
+  ]
+ }
+}

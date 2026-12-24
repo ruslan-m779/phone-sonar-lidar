@@ -1,0 +1,216 @@
+{
+ "turn at 2 spots, fixed height / perfect": {
+  "duration_s": 65,
+  "raw": {
+   "points": 7587,
+   "correct": 0.6,
+   "covered": 0.414
+  },
+  "confirmed": {
+   "points": 4797,
+   "correct": 0.724,
+   "covered": 0.256
+  },
+  "final": {
+   "points": 4051,
+   "correct": 0.774,
+   "covered": 0.234
+  }
+ },
+ "turn at 2 spots, fixed height / realistic": {
+  "duration_s": 65,
+  "raw": {
+   "points": 7389,
+   "correct": 0.517,
+   "covered": 0.501
+  },
+  "confirmed": {
+   "points": 2558,
+   "correct": 0.786,
+   "covered": 0.226
+  },
+  "final": {
+   "points": 2319,
+   "correct": 0.809,
+   "covered": 0.201
+  }
+ },
+ "turn at 2 spots, hand up and down 1.2 m / perfect": {
+  "duration_s": 65,
+  "raw": {
+   "points": 6805,
+   "correct": 0.581,
+   "covered": 0.582
+  },
+  "confirmed": {
+   "points": 3810,
+   "correct": 0.777,
+   "covered": 0.373
+  },
+  "final": {
+   "points": 3057,
+   "correct": 0.864,
+   "covered": 0.351
+  }
+ },
+ "turn at 2 spots, hand up and down 1.2 m / realistic": {
+  "duration_s": 65,
+  "raw": {
+   "points": 6745,
+   "correct": 0.604,
+   "covered": 0.619
+  },
+  "confirmed": {
+   "points": 3542,
+   "correct": 0.82,
+   "covered": 0.359
+  },
+  "final": {
+   "points": 2811,
+   "correct": 0.893,
+   "covered": 0.349
+  }
+ },
+ "turn at 4 spots, hand up and down 1.2 m / perfect": {
+  "duration_s": 131,
+  "raw": {
+   "points": 13668,
+   "correct": 0.608,
+   "covered": 0.717
+  },
+  "confirmed": {
+   "points": 9252,
+   "correct": 0.773,
+   "covered": 0.54
+  },
+  "final": {
+   "points": 6539,
+   "correct": 0.884,
+   "covered": 0.52
+  }
+ },
+ "turn at 4 spots, hand up and down 1.2 m / realistic": {
+  "duration_s": 131,
+  "raw": {
+   "points": 13709,
+   "correct": 0.597,
+   "covered": 0.722
+  },
+  "confirmed": {
+   "points": 8664,
+   "correct": 0.783,
+   "covered": 0.45
+  },
+  "final": {
+   "points": 6282,
+   "correct": 0.873,
+   "covered": 0.436
+  }
+ },
+ "walk along the walls, fixed height / perfect": {
+  "duration_s": 94,
+  "raw": {
+   "points": 11176,
+   "correct": 0.514,
+   "covered": 0.781
+  },
+  "confirmed": {
+   "points": 4580,
+   "correct": 0.766,
+   "covered": 0.548
+  },
+  "final": {
+   "points": 3592,
+   "correct": 0.91,
+   "covered": 0.537
+  }
+ },
+ "walk along the walls, fixed height / realistic": {
+  "duration_s": 94,
+  "raw": {
+   "points": 11069,
+   "correct": 0.436,
+   "covered": 0.86
+  },
+  "confirmed": {
+   "points": 3297,
+   "correct": 0.713,
+   "covered": 0.474
+  },
+  "final": {
+   "points": 2517,
+   "correct": 0.875,
+   "covered": 0.456
+  }
+ },
+ "walk along the walls, up and down 1.4 m / perfect": {
+  "duration_s": 94,
+  "raw": {
+   "points": 10176,
+   "correct": 0.492,
+   "covered": 0.914
+  },
+  "confirmed": {
+   "points": 4349,
+   "correct": 0.722,
+   "covered": 0.645
+  },
+  "final": {
+   "points": 3175,
+   "correct": 0.902,
+   "covered": 0.616
+  }
+ },
+ "walk along the walls, up and down 1.4 m / realistic": {
+  "duration_s": 94,
+  "raw": {
+   "points": 10185,
+   "correct": 0.497,
+   "covered": 0.915
+  },
+  "confirmed": {
+   "points": 4011,
+   "correct": 0.776,
+   "covered": 0.632
+  },
+  "final": {
+   "points": 3016,
+   "correct": 0.909,
+   "covered": 0.61
+  }
+ },
+ "unseen": {
+  "same room, scan 1": {
+   "points": 2908,
+   "correct": 0.932,
+   "covered": 0.589,
+   "median_error_cm": 4.9,
+   "outside": 0.056,
+   "inside_wrong_20cm": 0.001
+  },
+  "same room, scan 2": {
+   "points": 3029,
+   "correct": 0.944,
+   "covered": 0.597,
+   "median_error_cm": 4.7,
+   "outside": 0.041,
+   "inside_wrong_20cm": 0.0
+  },
+  "other room, scan 3": {
+   "points": 2946,
+   "correct": 0.882,
+   "covered": 0.535,
+   "median_error_cm": 5.8,
+   "outside": 0.086,
+   "inside_wrong_20cm": 0.005
+  },
+  "other room, scan 4": {
+   "points": 3055,
+   "correct": 0.9,
+   "covered": 0.539,
+   "median_error_cm": 5.8,
+   "outside": 0.052,
+   "inside_wrong_20cm": 0.002
+  }
+ }
+}

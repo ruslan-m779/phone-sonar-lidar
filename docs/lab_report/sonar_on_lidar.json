@@ -1,0 +1,61 @@
+{
+ "points": 24793,
+ "headings": [
+  {
+   "start_deg": 0,
+   "turn_deg": 0.7203249271874018,
+   "shift_m": [
+    0.369,
+    0.864,
+    1.05
+   ],
+   "median_cm": 20.346989949375804,
+   "within_5cm_percent": 28.532247005203082,
+   "within_10cm_percent": 38.87387569071915,
+   "within_20cm_percent": 49.50187552938329,
+   "same_direction_within_10cm_percent": 34.99778163191223
+  },
+  {
+   "start_deg": 90,
+   "turn_deg": 92.48150718586182,
+   "shift_m": [
+    0.323,
+    -0.102,
+    1.266
+   ],
+   "median_cm": 40.024992192379,
+   "within_5cm_percent": 17.383939015044568,
+   "within_10cm_percent": 26.5881498810148,
+   "within_20cm_percent": 35.88916226354213,
+   "same_direction_within_10cm_percent": 23.70023797039487
+  },
+  {
+   "start_deg": 180,
+   "turn_deg": 179.86416397412236,
+   "shift_m": [
+    0.26,
+    2.472,
+    1.144
+   ],
+   "median_cm": 29.086079144497972,
+   "within_5cm_percent": 28.189408300730044,
+   "within_10cm_percent": 34.457306497801795,
+   "within_20cm_percent": 40.35009881821482,
+   "same_direction_within_10cm_percent": 30.83531641995725
+  },
+  {
+   "start_deg": 270,
+   "turn_deg": 265.12611208931855,
+   "shift_m": [
+    0.658,
+    0.758,
+    1.289
+   ],
+   "median_cm": 42.0,
+   "within_5cm_percent": 12.067922397450893,
+   "within_10cm_percent": 29.177590448917034,
+   "within_20cm_percent": 39.99515992417215,
+   "same_direction_within_10cm_percent": 26.249344573064974
+  }
+ ]
+}

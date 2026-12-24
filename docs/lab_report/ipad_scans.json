@@ -1,0 +1,108 @@
+{
+ "scan1": {
+  "points": 2071534,
+  "seconds": 181.773525292,
+  "images": 1792,
+  "jumps": 0,
+  "pieces": 934,
+  "spread_median_mm": 10.917705420020226,
+  "spread_90_mm": 15.680814471030827,
+  "doubled_percent": 6.209850107066381,
+  "walls": {
+   "left wall": {
+    "position": -1.4112931754197473,
+    "spread_mm": 16.357104085896257,
+    "points": 140655
+   },
+   "right wall": {
+    "position": 2.049288513050741,
+    "spread_mm": 16.795922361261496,
+    "points": 129849
+   },
+   "dividing wall": {
+    "position": 1.6279608729175017,
+    "spread_mm": 15.23408503808304,
+    "points": 60308
+   },
+   "far wall": {
+    "position": 4.1916670500932955,
+    "spread_mm": 22.026141304322767,
+    "points": 90242
+   },
+   "right wall, far part": {
+    "position": 2.322130359327956,
+    "spread_mm": 5.72718745543925,
+    "points": 737
+   },
+   "low ceiling": {
+    "position": 2.397918075323105,
+    "spread_mm": 10.32283523082733,
+    "points": 27038
+   },
+   "high ceiling": {
+    "position": 3.1587493419647217,
+    "spread_mm": 9.188343143463134,
+    "points": 1372
+   }
+  }
+ },
+ "scan2": {
+  "points": 2005537,
+  "seconds": 284.537391458,
+  "images": 2820,
+  "jumps": 2,
+  "pieces": 859,
+  "spread_median_mm": 10.497815078133366,
+  "spread_90_mm": 16.644457672256266,
+  "doubled_percent": 16.181606519208383,
+  "walls": {
+   "left wall": {
+    "position": -1.4768888889545686,
+    "spread_mm": 18.493197819148556,
+    "points": 27488
+   },
+   "right wall": {
+    "position": 2.0946361954103616,
+    "spread_mm": 10.158471694203532,
+    "points": 31565
+   },
+   "dividing wall": {
+    "position": 1.7592930943401375,
+    "spread_mm": 23.91786425435882,
+    "points": 45429
+   },
+   "far wall": {
+    "position": 4.21797693947573,
+    "spread_mm": 21.680932550860394,
+    "points": 108156
+   },
+   "right wall, far part": {
+    "position": 2.3144917715939624,
+    "spread_mm": 23.82703077804319,
+    "points": 37944
+   },
+   "low ceiling": {
+    "position": 2.3920306534335873,
+    "spread_mm": 15.472271473408412,
+    "points": 48950
+   },
+   "high ceiling": null
+  }
+ },
+ "jump": {
+  "time": 192.5,
+  "shift_m": 0.19057329298723874,
+  "to_start_m": 0.7585334336731644
+ },
+ "between": {
+  "median_mm": 14.989553634241227,
+  "within_2cm": 56.105045404263564,
+  "within_5cm": 75.91230383670714
+ },
+ "sizes_scan1_m": {
+  "width between left and right wall": 3.460581688470488,
+  "step in the right wall": 0.2728418462772151,
+  "step in the ceiling": 0.7608312666416168,
+  "height of the low ceiling": 2.397918075323105
+ }
+}

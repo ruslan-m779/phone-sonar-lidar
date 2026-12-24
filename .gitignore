@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+# Raw recordings contain room audio, possibly speech: never commit them.
+data/*
+!data/LOG.md
+# Xcode per-user state
+xcuserdata/
+build/
+DerivedData/
+# LaTeX by-products
+docs/guide/*.aux
+docs/guide/*.log
+docs/guide/*.out
+docs/guide/*.toc
+docs/guide/*.fls
+docs/guide/*.fdb_latexmk
+docs/lab_report/*.aux
+docs/lab_report/*.log
+docs/lab_report/*.out
+docs/lab_report/*.toc
+docs/lab_report/*.fls
+docs/lab_report/*.fdb_latexmk

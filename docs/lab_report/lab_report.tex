@@ -1,0 +1,739 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,tabularx,array,enumitem,xcolor,float}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks,pdftitle={iPhone sonar: lab report}]{hyperref}
+\usepackage[nameinlink]{cleveref}
+\graphicspath{{fig/}}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+\definecolor{blue1}{HTML}{257DE0}
+\definecolor{soft}{HTML}{F3F7FC}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt plus 2pt}
+\setlist{itemsep=2pt,topsep=2pt}
+\newtcolorbox{change}{breakable,colback=soft,colframe=blue1,boxrule=0pt,leftrule=2.5pt,arc=0pt,left=8pt,title=What we changed and why,coltitle=blue1,colbacktitle=soft,fonttitle=\bfseries\small,titlerule=0pt,toptitle=3pt,bottomtitle=0pt}
+\newcommand{\f}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\dB}{\,\mathrm{dB}}
+\newcommand{\fig}[3]{\begin{figure}[!htbp]\centering\includegraphics[width=0.84\linewidth]{#1}\caption{#2}\label{fig:#3}\end{figure}}
+\newcommand{\evidence}[1]{\textit{Evidence: #1.}\par}
+\begin{document}
+{\Huge\bfseries iPhone sonar: lab report\par}\vspace{2mm}
+{\large What we tried, what happened, and what we changed, in order\par}\vspace{2mm}
+Last updated 24 December 2026. The theory is in the separate guide:\\\f{docs/guide/guide.pdf}.
+
+\section*{The sonar so far}
+\begin{table}[H]\small\centering
+\caption{Versions of the sonar. Each number means the same as in the entries below.}\label{tab:versions}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.8cm}@{}}\toprule
+Version & What is new & Result & Evidence\\\midrule
+1 & 18--22\,kHz chirp, threshold from neighbouring ranges (CFAR) & Finds the person, but about 1000 false alarms per hour (scored with the settings of version 3) & Simulated\\
+2 & Threshold from each range's own past (clutter map) & False alarms fall to about 200 per hour & Simulated\\
+3 & Shorter memory, alarm needs 8 of 12 pulses & 4 false alarms per hour, 92\% detection & Simulated\\
+3 & Same version on the iPhone & Recording works, but the person's echo is \textbf{not} visible & Measured\\
+4 & 7--12\,kHz chirp, bottom speaker only & Room echoes 14\,dB stronger. At half volume the person is present, but too faint to see & Measured\\
+5 & Full volume, amplitude 0.9 & \textbf{Person clearly visible from 0.7 to 2.8\,m}, no false alarm while standing still & Measured\\
+6 & Distance from the front edge of the echo & \textbf{Marks 3.00\,m apart measured as 3.02\,m}. No false detection in 2 minutes of empty corridor & Measured, new recordings\\
+7 & Alarm from the front edge & Alarm during more than 99\% of the walking, before: 45\% & Measured, same recording\\
+8 & Live in the app, with memory for pauses & \textbf{First live walk:} alarm during 99\% of the walking, marks again 3.02\,m apart. But up to 0.9\,m wrong while standing at 1\,m & Measured, new recording\\
+9 & Steps away from the phone need disturbed echoes behind the person & Standing at 1\,m: 1.06 to 1.10\,m at the end of every stop & Measured, same recording\\
+\bottomrule\end{tabularx}\end{table}
+
+\textbf{Where we stand.} The sonar detects a walking person in a real recording and follows the distance. The front-edge method passed a test on new recordings without being changed: it gives the right distance between two floor marks, and no false detections in an empty corridor. All of this is one person in one corridor. The app runs live on the iPhone, and the alarm of version~7 passed its test on the first live walk. A person who stands still disappears, so the app remembers the last distance. That memory failed near the phone and was corrected in version~9, which still needs a new walk.
+
+\section*{Symbols}
+\begin{table}[H]\small\centering
+\begin{tabularx}{\linewidth}{@{}lXl@{}}\toprule
+Symbol & Meaning & Unit\\\midrule
+$f$; $f_0,\ f_1$ & frequency; start and end frequency of the chirp & Hz\\
+$B=f_1-f_0$ & bandwidth & Hz\\
+$T$ & chirp duration, 10\,ms & s\\
+$T_r$ & time from one chirp to the next, 40\,ms & s\\
+$c$ & speed of sound, 347\,m/s at the measured $26.8\,^\circ$C & m/s\\
+$R=c\tau/2$ & range of an object whose echo arrives $\tau$ after the direct sound & m\\
+$\Delta R_{-3\mathrm{dB}}$ & measured width of one echo at half power: smaller separates objects better & cm\\
+$S(f)$ & spectrum of the chirp sent to the speaker & 1/Hz\\
+$H(f)$ & response of speaker, path and microphone to the \emph{direct} sound & --\\
+$G(f)$ & the same, for the \emph{echoes} between 0.5 and 1.7\,m & --\\
+$N(f)$ & noise power per hertz (one-sided density) & full scale$^2$/Hz\\
+$\chi$ & signal-to-noise ratio after the matched filter, as a power ratio, usually in dB & dB\\
+$P_d$ & probability that a pulse detects the person & --\\
+$\delta_k$ & shift of chirp $k$ against a perfect clock & samples\\
+$k$ & number of the chirp, starting at 0 & --\\
+$L$ & level relative to the direct sound & dB\\
+$\Delta t,\ \Delta R$ & shift in time and in range when comparing two walks & s, m\\
+$h$ & height of the phone above the floor & m\\
+$d$ & horizontal distance from the phone to a floor mark & m\\
+$e$ & estimated minus true range & cm\\
+$v_{\max},\ t_u$ & largest believed walking speed; time since the last accepted distance & m/s, s\\
+$q$ & share of the range cells from the front edge to 5.5\,m whose power exceeds 6 times its normal level & \%\\
+$v$ & velocity along the line to the phone, positive: away from it & m/s\\
+$f_c=(f_0+f_1)/2$ & centre frequency of the chirp & Hz\\
+$f_D$ & Doppler shift of an echo & Hz\\
+$\lambda=c/f_c$ & wavelength at the centre frequency & cm\\
+$z$ & agreement of two walks, in standard deviations of unrelated shifts & --\\
+\bottomrule\end{tabularx}\end{table}
+A signal level in ``dB full scale'' is relative to the largest number the recording can hold. \emph{Direct sound} is the sound that goes straight from speaker to microphone. It marks time zero.
+
+\section{Version 1: first design, in simulation}
+\evidence{simulated}
+\textbf{Tried.} A chirp from 18 to 22\,kHz, because it is nearly inaudible, with a matched filter, background subtraction and a \emph{cell-averaging CFAR} threshold. CFAR compares each range with its neighbours. The test signals came from a simulated room with four fixed echoes, a walking person and noise.
+
+\textbf{Saw.} Two things went wrong:
+\begin{itemize}
+\item The first noise level ($3\cdot10^{-4}$ of full scale) hid the person in two tests. We lowered it once to $10^{-4}$, based on typical data for phone microphones. It stayed a guess, and entry~4 shows that the simulation was far too optimistic.
+\item Furniture echoes fluctuate slightly, stand out from their neighbours, and were reported as motion: 1026 false alarms per hour.
+\end{itemize}
+
+\section{Version 2: compare each range with its own past}
+\evidence{simulated}
+\fig{detectors}{Detection probability $P_d$ against range $R$ in 30 simulated walks. Bars are 95\% intervals. False alarms are from 90 simulated minutes without a person. Both detectors use the final settings of version 3.}{detectors}
+\begin{change}
+We replaced CFAR by a \emph{clutter map}: the threshold for each range comes from the past power at that same range. A fluctuating wardrobe then raises only its own threshold. With equal detection (\cref{fig:detectors}), false alarms fall by a factor of about 280.
+\end{change}
+
+\section{Version 3: tune the detector}
+\evidence{simulated}
+\textbf{Tried.} The first settings still gave 208 false alarms per hour (\cref{fig:tuning}, top right). The furniture fluctuations lasted longer than the 5 pulses used to confirm an alarm. We compared 24 combinations of three parameters:
+\begin{itemize}
+\item \textbf{memory}: how many pulses the background average remembers (6 or 12);
+\item \textbf{confirmation}: how many of the last pulses must detect something (3 of 5, 8 of 12, 12 of 20);
+\item \textbf{design false alarm rate} per range and pulse ($10^{-5}$ to $10^{-8}$), which sets the threshold.
+\end{itemize}
+\fig{tuning}{All 24 settings, on 12 empty and 12 walking simulated recordings. Best is the top left. The vertical steps are the four design false alarm rates, with $10^{-5}$ at the top. At zero false alarms, blue points cover green ones: both confirmations did equally well there.}{tuning}
+\begin{change}
+Memory 12 $\rightarrow$ 6 pulses, confirmation 3 of 5 $\rightarrow$ 8 of 12, design rate kept at $10^{-5}$. Of the settings without false alarms in this test, this one detects the most and reacts faster than 12 of 20.
+\end{change}
+\textbf{Check on new simulated recordings:} 92\% detection (95\% interval 91--93), 3.6 false alarms per hour (1.2--8.5), 0.44\,s median delay. Zero false alarms in the tuning test was therefore partly luck, which is why new recordings are needed for a fair score.
+
+\section{Version 3 on the iPhone: the first real recording}
+\evidence{measured, \f{20261216_193752_pulses}}
+\textbf{Tried.} iPhone 14 in a corridor of about 3\,m, 18--22\,kHz, 20\,s, volume and amplitude 0.5. The person stood still, then walked once from about 3\,m to 1\,m and back.
+
+\textbf{The recording itself works:} 500 of 500 chirps, no gaps, no clipping.
+\fig{first_recording}{First real recording. Top: static echoes appear as horizontal bands at 0.8 and 1.5\,m. Middle: with the static room removed, an approaching person should draw a sloping line from 3\,m to 1\,m. Instead there are vertical stripes. Bottom: the resulting alarms.}{first}
+
+\textbf{The person is not detected.} The alarm does switch on during the walk, but for the wrong reason. The stripes in \cref{fig:first} hit all ranges in the same instant, which no echo can do. They are broadband noise, probably footsteps and clothing.
+
+\textbf{Why.} The direct sound was only $39\dB$ above the noise. For the assumed size of a person, the echo is about $42\dB$ below the direct sound at 1\,m, $55\dB$ at 2\,m and $63\dB$ at 3\,m. It is therefore below the noise everywhere. The simulation had assumed a direct sound $48\dB$ stronger relative to the noise than the one measured.
+
+\subsection*{A check that was wrong}
+\fig{clock}{Shift $\delta_k$ of each chirp against a perfect clock. Noise moves single chirps by up to 1.6 samples, but the running median stays within 0.6 samples from lowest to highest.}{clock}
+
+Our first check reported ``samples were lost'', because neighbouring chirps were up to 3 samples off their expected spacing. \Cref{fig:clock} shows that single peaks jump and come back. Lost samples would shift \emph{all} later chirps.
+\begin{change}
+The check now uses the running median of $\delta_k$ over 9 chirps, and time zero uses all chirps together instead of the first one. New tests cover lost samples and noisy peaks.
+\end{change}
+
+\section{Which speaker and which frequencies?}
+\evidence{measured, three sweeps: \f{20261216_194626} (both), \f{194728} (left), \f{194819} (right)}
+\textbf{Tried.} Five slow sweeps from 1 to 23.5\,kHz per speaker setting, at the same volume and place. Dividing the received spectrum by the sent one gives the response $H(f)$.
+\fig{response}{Top: response for the three speaker settings. Grey areas mark the band of the first attempt and the one finally chosen. Bottom: noise in the first recording. Above 17.5\,kHz that recording contains its own chirps, so the noise is not shown.}{response}
+
+\textbf{Saw.}
+\begin{itemize}
+\item The speaker and microphone are far weaker at 18--22\,kHz than at 7--12\,kHz (\cref{fig:response}): by 20\,dB at best and 80\,dB at the top of the band. Above 21\,kHz almost nothing arrives.
+\item The left channel is almost identical to ``both''. The right channel is about 24\,dB weaker at the microphone. From this we infer that left is the bottom speaker and right the earpiece.
+\item \textbf{Walking itself raises the noise}, by 5 to 13\,dB depending on frequency. A band must be judged against this noise, not only against a quiet room.
+\end{itemize}
+\begin{change}
+Speaker: both $\rightarrow$ left. The earpiece adds practically nothing, and a single source avoids interference between two speakers.
+\end{change}
+
+\section{Version 4: choose the band}
+\evidence{measured, same three sweeps and the first recording}
+\textbf{Parameters optimised:} the start and end frequency $f_0$ and $f_1$, over 20 bands of 4 to 7\,kHz width. \textbf{Kept fixed:} chirp length $T=10$\,ms, taper, interval $T_r=40$\,ms, amplitude and volume.
+
+\textbf{Score.} The expected echo-to-noise ratio of one chirp, and the width of one echo:
+\begin{equation}
+\chi_{\mathrm{echo}}=4\int_0^\infty\frac{|S(f)|^2\,|G(f)|^2}{N(f)}\,df .
+\end{equation}
+Here $|G|^2$ comes from comparing different sweeps with each other. Echoes repeat exactly and noise does not, so the noise cancels.
+
+It took four attempts to reach a fair choice:
+\begin{enumerate}
+\item \textbf{Strongest direct sound: 10--14\,kHz.} Rejected as a criterion. The direct sound may partly travel through the phone's body and says little about echoes.
+\item \textbf{Strongest echoes: 11--15\,kHz}, with $45\dB$. Too good to be true: its ``echoes'' form regular humps 73\,cm apart (\cref{fig:profiles}, middle).
+\item \textbf{Look for the cause.} Two narrow tones keep sounding at 13.38 and 13.62\,kHz (\cref{fig:ringing}). Two tones $\Delta f=239$\,Hz apart beat every $1/\Delta f=4.2$\,ms, or $c/(2\,\Delta f)=73$\,cm: exactly the humps. Something \emph{rings}. Bands containing these tones are excluded. Without them, 8--13\,kHz was our first candidate.
+\item \textbf{Score against walking noise.} This moved the choice to \textbf{7--12\,kHz} (\cref{fig:scores}).
+\end{enumerate}
+\fig{ringing}{Spectrum of what is left 6 to 60\,ms after the direct sound. The two lines are much stronger with the bottom speaker. Whether the speaker, the phone's case or its support rings is not known.}{ringing}
+\subsection*{Is the ringing a sound from outside?}
+A faint, high-pitched sound from outside was audible during all three sweeps, so we tested whether it could explain the two lines. \Cref{fig:external} rules it out:
+\begin{itemize}
+\item In the silence before the sweeps, nothing stands out at 13.38 or 13.62\,kHz.
+\item The two tones start with our sweep and then fade by about 1.1\,dB per millisecond. A steady outside sound would be just as strong before it.
+\end{itemize}
+The iPhone does record steady sounds while it plays nothing: a tone at 2.92\,kHz and a group between 16.7 and 17.3\,kHz. They are also in the first recording. Which of them is the audible sound, and where they come from, is not known. All lie outside 7--12\,kHz, so the matched filter largely removes them.
+\fig{external_tones}{Top: noise density $N(f)$ while the phone is silent. Dotted lines mark the two ringing frequencies. Bottom: level between 13.1 and 13.9\,kHz around the direct sound. The rise just before zero is caused by the analysis filter. Colours show the speaker setting.}{external}
+\fig{profiles}{Received level $\chi$ against range for three bands, calculated from the sweep with the left channel. Zero is the noise of a single chirp in a quiet room. Values near or below zero are not reliable echoes.}{profiles}
+\fig{band_scores}{Left: $\chi_{\mathrm{echo}}$ in a quiet room and with the noise of a walking person, averaged over two sweep recordings. Right: width of one echo. ``Rings'' marks bands containing the two tones. Above 17.5\,kHz the walking noise could not be measured.}{scores}
+\begin{change}
+Band: 18--22\,kHz $\rightarrow$ \textbf{7--12\,kHz}. The rule, which is a judgement made after seeing the data:
+\begin{enumerate}[label=\alph*)]
+\item no ringing in the band;
+\item echo width at most 5\,cm. A person moves about 4\,cm between chirps at 1\,m/s, so finer detail would be smeared anyway;
+\item within 1\,dB of the best remaining score, since repeated sweeps differ by about that much;
+\item of those, the highest start frequency, then the best score.
+\end{enumerate}
+\textbf{Gain:} $\chi_{\mathrm{echo}}$ rises from 17.5 to $31.9\dB$ in a quiet room, which is \textbf{$14.4\dB$}. The echo width falls from 11 to 4.7\,cm. \textbf{Price:} the chirps are now clearly audible. Several bands scored within $1\dB$, so the exact choice matters little.
+\end{change}
+\begin{table}[H]\small\centering
+\caption{What the new band changes in the design ($c=343$\,m/s, as in \f{PLAN.md}).}\label{tab:design}
+\begin{tabular}{@{}lrr@{}}\toprule
+& 18--22\,kHz & 7--12\,kHz\\\midrule
+Ideal resolution $c/2B$ & 4.3\,cm & 3.4\,cm\\
+Pulse compression gain $BT$ & 40 (16\,dB) & 50 (17\,dB)\\
+Wavelength at the centre frequency & 1.7\,cm & 3.6\,cm\\
+Largest unambiguous speed & 0.11\,m/s & 0.23\,m/s\\
+Range error from Doppler at 1\,m/s & 5.0\,cm & 1.9\,cm\\
+\bottomrule\end{tabular}\end{table}
+Walking speed is still ambiguous, so speed must still come from tracking the range.
+
+\section{Prediction before the next experiment}
+\evidence{prediction, not a measurement}
+\fig{progress}{Expected $\chi_{\mathrm{person}}$ of one chirp against range. It combines the measured direct sound and noise of the first recording, the measured gain of the new band, and an \emph{assumed} echo strength of a person. The line at 13\,dB is the approximate level for reliable detection.}{progress}
+
+\textbf{Probably not at half volume.} \Cref{fig:progress} predicts $11\dB$ at 1\,m in a quiet room, but only $4\dB$ with walking noise. Raising the amplitude from 0.5 to 0.9 adds $5\dB$, which is still short of 13 and much too little for 3\,m. The volume control is the largest remaining reserve: in the sweeps the microphone stayed $40\dB$ below clipping. How much full volume adds must be measured.
+
+\textbf{Experiment: two recordings with the same walk.}
+\begin{table}[H]\small\centering
+\begin{tabular}{@{}lccl@{}}\toprule
+Recording & Volume & Amplitude & Question\\\midrule
+A & half & 0.50 & What does the new band alone achieve?\\
+B & full & 0.90 & What does more sound add?\\
+\bottomrule\end{tabular}\end{table}
+\textbf{Success} means a sloping line that follows the walk in the range-time plot. An alarm alone does not count.
+
+\textbf{If it fails}, the next options are longer chirps (20\,ms adds $3\dB$), adding up more chirps along the expected movement, and rejecting noise bursts that hit all ranges at once. The detector needs that last protection in any case.
+
+\section{Version 5: more volume}
+\evidence{measured, \f{20261216_201003} (A) and \f{20261216_201158} (B)}
+\textbf{Tried.} The experiment above, in the same corridor: standing still at about 3\,m for 15\,s, then walking slowly in socks to about 1\,m, back, and in again. A used half volume and amplitude 0.5, B full volume and 0.9.
+\fig{walks}{Power after background subtraction, compared with the time of standing still. The same walk was made in both recordings. In B, it starts at about 15\,s and the nearest disturbance follows the person in, out and in again. The orange line is explained in entry~9.}{walks}
+
+\textbf{Saw.}
+\begin{itemize}
+\item \textbf{B shows the person clearly} (\cref{fig:walks}). The motion alarm starts at 14.7\,s, stays on for 96\% of the walk, and never sounds while the person stands still.
+\item \textbf{A shows nothing by eye}, and no alarm.
+\item The direct sound rose from 65 to $99\dB$ above the noise. Of these $34\dB$, the amplitude gives 5 and the volume control $29$. The microphone stayed $11\dB$ below clipping.
+\end{itemize}
+\textbf{Is the person in A at all?} We added up A along the path measured in B, for many shifts in time and range. Only near zero shift do the two agree (\cref{fig:faint}), so the walk is there but faint. This also shows how much could be gained by adding up chirps along a path.
+\fig{faint_walk}{Agreement $z$ between recording A and the path measured in B, shifted by $\Delta t$ and $\Delta R$. The maximum is 4.8 near zero. Neighbouring fields are related, so $z$ should not be turned into an exact probability.}{faint}
+
+\textbf{Was the prediction right?} Not in size. Entry~7 expected $11\dB$ at 1\,m for A in a quiet room. The level measured in B implies about $2\dB$. The assumed echo was too strong by about 20\,dB at 1\,m and 10\,dB at 2.8\,m (\cref{fig:levels}). Part of that difference comes from the background subtraction, which weakens slow movements and is not in the assumed curve.
+\fig{levels}{Levels in recording B relative to the direct sound. The measured person is the strongest cell up to 0.5\,m behind the front edge, after background subtraction. It therefore includes some reflections via the walls. The dotted curve is the assumption used in the simulation.}{levels}
+
+\textbf{A new limit.} While the person stood still, what remained after background subtraction was 12 to $21\dB$ \emph{above} the noise. Version~5 is therefore limited by \textbf{clutter}, not by noise. Clutter grows with the transmitted sound, so even more volume would not help. The person is about $15\dB$ above it at all measured ranges. Possible causes are breathing, moving air, or small instabilities of the phone.
+\begin{change}
+Volume half $\rightarrow$ full and amplitude 0.5 $\rightarrow$ 0.9. This was the step that made the person visible.
+\end{change}
+
+\section{Version 6: measure the distance at the front edge}
+\evidence{measured, recording B, and a simulated test}
+\textbf{Saw.} The detector reports the \emph{strongest} cell. In B this lies 0.33\,m behind the front edge in the median, and more than 1.5\,m behind it in 10\% of the chirps. The reason is visible in \cref{fig:walks}: once the person moves, everything behind them changes too. Sound that travels via person \emph{and} wall arrives later, and can be stronger than the direct echo.
+\fig{estimates}{Estimated range in recording B for every chirp. The strongest cell jumps to reflections behind the person. The front edge does not.}{estimates}
+\begin{change}
+No path is shorter than the straight one, so the \textbf{nearest} disturbed cell belongs to the person. The new estimate is the first range where three neighbouring cells all exceed 6 times their own level from the quiet start. It was found in every chirp of the walk and in none while the person stood still. 98\% of the single estimates lie within 30\,cm of their running median over 15 chirps.
+\end{change}
+A simulated test with a ten times stronger copy 1\,m behind the person confirms the idea: the strongest cell follows the copy, and the front edge follows the person.
+
+\textbf{Read with care.} The factor 6 and the three cells were chosen while looking at recording B. The result must be confirmed on a new recording without changing them. The front edge also marks the nearest part of the body, such as a hand or knee, not its centre.
+
+\section{Plan for a test on new recordings}
+\textbf{Setup since 18 December.} The phone is on a chair, slightly above the floor, with its bottom edge free. Floor marks at 1 and 4\,m from the phone were placed with a tape measure, and some furniture was rearranged. The sonar learns the room again in every recording. But echo levels can no longer be compared directly with A and B.
+
+\textbf{One change before recording.} The front edge was only searched up to 3.8\,m, which would have missed the 4\,m mark. The limit is now 5\,m. All results for A and B stay the same. From here on the method is frozen. Two recordings test it:
+\begin{table}[H]\small\centering
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+Recording & What to do & Question\\\midrule
+C & Walk several times between the marks at 1 and 4\,m & How accurate is the distance?\\
+D & Nobody in the corridor for 2 minutes & How often is there a false alarm?\\
+\bottomrule\end{tabularx}\end{table}
+
+\textbf{Protocol for C.} The sonar sees the nearest part of the body, which would be the front at one mark and the back at the other. Therefore the person \emph{faces the phone with the toes on the line at both marks}, and pauses there for about 2\,s.
+
+\subsection*{What error do we expect?}
+\evidence{simulated, before recording C}
+\textbf{From the method.} A strong echo crosses the threshold with its skirt, before its true position. \Cref{fig:bias} shows how far. At the echo strength of recording B, the front edge lies about 14\,cm in front of the target near the phone and 13\,cm in front of it far away.
+\fig{edge_bias}{Error $e$ of the front edge for a simulated point-like target walking between 1 and 4\,m, against its strength above the clutter. The grey area marks the strength found in recording B.}{bias}
+
+\textbf{From the geometry.} The phone is above the floor, so the path to the toes is slanted and has the length $\sqrt{d^2+h^2}$. For $h=0.45$\,m this is 1.10\,m at the first mark and 4.03\,m at the second. A part of the leg at the height of the phone has no such error. Which part gives the nearest echo is not known.
+
+\textbf{Prediction.} Single distances may be off by 10 to 20\,cm. The \textbf{difference} between the marks, where most of this cancels, should be between 2.90 and 3.05\,m. A value outside this interval would mean that something is not understood.
+
+\section{Test of version 6: marks and empty corridor}
+\evidence{measured, \f{20261218_115010} (C) and \f{20261218_115301} (D), method unchanged}
+\textbf{Tried.} Recordings C (60\,s) and D (120\,s) as planned, with the phone $h=0.47$\,m above the floor and the room at $25.8\,^\circ$C. C contains two passes to the 1\,m mark and three stops at the 4\,m mark.
+\fig{marks}{Recording C. The orange line is the front edge, the dashed lines are the floor marks. During a pause the person stands still and disappears after background subtraction. At 19\,s the estimate then jumps to a disturbance far behind the person.}{marks}
+
+\textbf{Distance.} The distance at a stop is the median of the single estimates in a 1\,s window, taken where it is largest (far mark) or smallest (near mark).
+\begin{table}[H]\small\centering
+\caption{Distances in recording C. Prediction: difference between 2.90 and 3.05\,m.}\label{tab:accuracy}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+& Stop 1 & Stop 2 & Stop 3 & Mean & Mark\\\midrule
+Near mark (m) & 1.10 & 1.13 & 1.06 & 1.10 & 1.00\\
+Far mark (m) & 4.06 & 4.17 & 4.13 & 4.12 & 4.00\\
+\textbf{Difference (m)} & & & & \textbf{3.02} & \textbf{3.00}\\
+\bottomrule\end{tabular}\end{table}
+The first two near values come from the same stop, before and after the pause.
+\begin{itemize}
+\item \textbf{The scale is right:} 3.02\,m instead of 3.00\,m, inside the predicted interval. However, we had not fixed the window length in advance. Windows of 0.5 and 1.5\,s give 3.10 and 2.93\,m, and the first of these is outside the interval. The honest statement is an agreement to about 10\,cm.
+\item \textbf{Both positions read 10 to 12\,cm too long.} The size was expected, but not the sign, since the method alone should read too short. The simplest explanation is that the nearest \emph{strong} echo comes from the legs or body behind the toes. In addition, the program assumes 10\,cm between speaker and microphone. If they are closer together, all ranges read up to 5\,cm too long.
+\end{itemize}
+
+\textbf{False alarms.} In D, none of 2875 chirps gave a front edge, and there was no alarm. The old estimate from the strongest cell had 12 single false detections. Two minutes are short, though: zero alarms in 115\,s only shows that the rate is below about 94 per hour (95\% confidence).
+
+\textbf{What went wrong.}
+\begin{itemize}
+\item \textbf{Standing still.} The person vanishes within about a second, because background subtraction removes everything static. Twice the estimate was lost, and at 19\,s it jumped to 3.7\,m.
+\item \textbf{The motion alarm missed more than half of the walking}, although the front edge was there in 99.7\% of those chirps. Entry~12 finds the reason.
+\end{itemize}
+
+\section{Version 7: an alarm that cannot mask itself}
+\evidence{measured, recording C, and a simulated test}
+\textbf{Saw.} The alarm worked on the first approach and then failed beyond about 2.5\,m. Its threshold follows the past power in every range cell, which was the improvement of version~2. But the person's own echo is part of that past. \Cref{fig:alarms} shows the reference level rising by more than 10\,dB during the first pass, almost as much as the person stands out. The person \textbf{masks themselves}. The simulation did not show this, because its echoes were far too strong.
+\fig{alarms}{Top: reference level of both alarms between 3 and 4\,m. Middle and bottom: the two alarms, with grey bars where the person walked.}{alarms}
+\begin{change}
+The alarm now uses the front edge, whose reference level is fixed at the start: alarm if 8 of the last 12 chirps have a front edge. In C it covers more than 99\% of the walking instead of 45\%. In A and D it stays silent, and in B it covers the whole walk. A simulated test reproduces the masking and the repair.
+\end{change}
+\textbf{Read with care.} The change was made after seeing C, so C does not count as an independent test. A fixed reference also has a weakness: if furniture is moved or the sound level changes, the sonar must learn the room again. Loud noise bursts are not solved either: in the very first recording (entry~4), where no echo of the person was visible, footstep noise still triggers the new alarm 19\% of the time during the walk.
+
+\section{Version 8: live on the phone}
+\evidence{measured recordings played through the live program. Written before the first live walk}
+\textbf{Tried.} The same detection as version~7, but chirp by chirp while the sound arrives. First in Python, where the answers are known, then the same program in Swift for the app. Two things had to be added.
+\begin{change}
+\textbf{Memory for pauses.} Version~7 loses a person who stands still, and in recording C it then jumped to a disturbance far behind them. The app shows the median of the last 7 front edges and applies these rules:
+\begin{itemize}
+\item A step of up to $0.4\,\mathrm{m}+v_{\max}t_u$ is believed at once, at most 1\,m. Here $v_{\max}=2$\,m/s is a fast walk and $t_u$ the time since the last accepted distance.
+\item A larger step must last: 0.5\,s towards the phone, 2\,s away from it. Reflections always appear \emph{behind} the person, so steps away are less credible.
+\item If the echo is lost, the app keeps the median of the last 25 accepted distances as ``last seen''. Beyond 4.5\,m it assumes that the person has left.
+\end{itemize}
+\textbf{Watching the direct sound.} If its level changes by more than 30\%, somebody changed the volume or the chirps stopped. Every echo then changes too. The app learns the room again instead of reporting motion. In the five pulse recordings the level never changed by more than 8\%.
+\end{change}
+\fig{live}{Recording C through the live detector. Blue: front edge of each single chirp. Orange: what the app shows. Bottom: state of the app. ``Last seen'' means no motion, and the last distance is kept.}{live}
+
+\textbf{Saw.}
+\begin{itemize}
+\item \textbf{Same result as before.} The live program gives the same front edge and the same alarm as the offline analysis for every chirp of all five pulse recordings. Swift and Python agree for every chirp too.
+\item \textbf{Both pauses in C are bridged} (\cref{fig:live}). The single front edges jump by more than 1\,m seven times, the displayed distance never does. Short errors of up to about 0.8\,m remain, for example at 20\,s.
+\item \textbf{Motion appears quickly:} 0.3\,s after the first front edge in C.
+\item \textbf{Quiet when empty:} no motion in A and D.
+\item \textbf{One false report:} in the very first recording (18--22\,kHz), footstep noise gives 0.6\,s of ``Moving'' and leaves a wrong ``last seen'' distance behind.
+\end{itemize}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.25\linewidth]{app_clear.png}\hfill\includegraphics[width=0.25\linewidth]{app_moving.png}\hfill\includegraphics[width=0.25\linewidth]{app_still.png}
+\caption{The app in the simulator with recording C instead of the microphone: nobody seen, walking, standing still. The plot shows range $R$ against the last 20\,s. Darker blue means more echo power compared with the empty room (0 to 20\,dB), orange is the displayed distance.}\label{fig:app}\end{figure}
+
+\textbf{Read with care.} The rules for pauses were chosen after seeing recording C, so \cref{fig:live} shows that they work as intended, not how well they work in general. The path from microphone to screen was only tried in the simulator, with very quiet chirps. There the app's log agreed with Python for all 907 chirps. The simulator's sound slipped in time once, and the app learned the room again by itself.
+
+\section{The first live walk}\label{sec:livewalk}
+\evidence{measured, \f{20261218_122009} (E), a new recording, app version~8 unchanged}
+\textbf{Tried.} The first live session on the iPhone, 89\,s long, set up as recordings C and D. The person stood still at the 4\,m mark, walked to the 1\,m mark and back twice, with stops of about 5\,s, and walked in once more. We wanted to know three things: does the phone keep up, does the alarm of version~7 work on a new recording, and do the pause rules hold the right distance?
+\fig{live_walk}{Recording E, the first live walk. Orange is what the app showed at that moment. Grey: the person stands still. At the 4\,m mark the held distance is right. At the 1\,m mark it jumps up each time the person stops.}{livewalk}
+
+\textbf{Saw.}
+\begin{itemize}
+\item \textbf{The phone keeps up.} No samples were lost, and the app's log agrees with Python for all 2151 chirps.
+\item \textbf{The alarm passed its test:} it covers 98.9\% of the 1158 walking chirps. The front edge was there in all of them.
+\item \textbf{The distances between the marks repeat.} Measured as in entry~11, at the stops the person walked up to: 1.06, 1.06 and 1.10\,m at the near mark, 4.09 and 4.09\,m at the far one. The difference is again \textbf{3.02\,m} for marks 3.00\,m apart. Windows of 0.5 and 1.5\,s give 3.08 and 3.00\,m.
+\item \textbf{The memory for pauses failed near the phone.} The person noticed it during the walk: the distance varied while standing at 1\,m. The app settled at 1.35, 1.96 and 1.49\,m (\cref{tab:standing}).
+\item One second of motion at 4.1 to 4.7\,m appears at 6.5\,s, before the first walk. Asked afterwards, the person said that they had probably moved. The recording alone cannot rule out a false alarm.
+\end{itemize}
+The spans of walking and standing were read from the plot after the walk, as for recording C.
+
+\section{Version 9: do not mistake fading for walking away}
+\evidence{measured, recordings C and E, and simulated tests. No new recording yet}
+\textbf{Why it failed.} A person does not stop all at once. As the movement dies down, the echo fades, and its nearest part falls below the threshold first. The front edge then drifts to weaker disturbances behind the person (\cref{fig:fading}, top). For version~8 this looks like somebody walking away.
+
+\textbf{What tells the two apart} is the room behind the person. Let $q$ be the share of range cells, from the front edge to 5.5\,m, whose power exceeds 6 times its normal level. Somebody who walks changes nearly all echoes behind them, because they block and reflect the sound on its way. While walking, $q$ is 92\% (median). During the second stop at 1\,m it falls to 63\%.
+\fig{fading}{Second stop at the 1\,m mark in recording E. Top: version~8 follows the fading echo to 2\,m, version~9 stays at 1.1\,m. Bottom: share $q$ of disturbed range cells behind the front edge. Points are missing where no front edge was found.}{fading}
+\begin{change}
+\begin{itemize}
+\item \textbf{A step away from the phone needs $q\ge80\%$.} It may also be no larger than $0.3\,\mathrm{m}+1.5\,\mathrm{m/s}\cdot t_u$, at most 0.5\,m, where $t_u$ is the time since the last accepted distance. Steps towards the phone are judged as before.
+\item \textbf{Fallback:} if the larger distance lasts for 5\,s, it is believed even with a small $q$. Otherwise the display could get stuck in a room with few reflections.
+\item \textbf{Motion and distance are separate.} The app shows ``Moving'' whenever motion is seen, even if it does not believe the distance. A simulated test showed that it would otherwise report ``No motion'' for a walking person.
+\end{itemize}
+\end{change}
+\begin{table}[H]\small\centering
+\caption{Distance shown while the person stands at the 1\,m mark. The sonar measures 1.06 to 1.13\,m there. ``Range'' is the smallest and largest value shown during the stop, ``end'' the value at its end.}\label{tab:standing}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+& \multicolumn{2}{c}{Version 8} & \multicolumn{2}{c}{Version 9}\\\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Stop & Range (m) & End (m) & Range (m) & End (m)\\\midrule
+E, first & 1.06--1.82 & 1.35 & 1.06--1.06 & 1.06\\
+E, second & 1.10--2.32 & 1.96 & 1.06--1.39 & 1.06\\
+E, third & 1.35--2.07 & 1.49 & 1.10--1.28 & 1.10\\
+C & 1.10--1.60 & 1.10 & 1.10--1.10 & 1.10\\
+\bottomrule\end{tabular}\end{table}
+At the 4\,m mark both versions end at 4.0 to 4.1\,m. The detection itself is unchanged, so ``Moving'' still covers 98.9\% of the walking in E and 99.7\% in C.
+
+\textbf{How we chose the limit.} We compared limits for $q$ between 0 and 85\% on recordings B, C and E, with the old and the tighter step size. With the tighter steps, every limit from 75 to 85\% held 1.06 to 1.28\,m at the near mark, and 80\% is the middle. At 85\% the app starts to lag behind a person who walks away.
+
+\textbf{Read with care.} The rule was made after seeing E and tuned on the same walks, so \cref{tab:standing} is not a test. Another cost: noise bursts that trigger the alarm now show ``Moving'' for as long as they last. In the very first recording (18--22\,kHz) this happens more often than with version~8.
+
+\section{Graphs of the walk in the app}\label{sec:graphs}
+\evidence{simulated walks with known speed, and recordings C and E}
+\textbf{Tried.} After a live session the app now shows two graphs: the distance and the velocity against time. Both are computed from the distance that the app logs for every chirp, so saved sessions can be opened again.
+\begin{itemize}
+\item \textbf{Path:} the running median of the logged distance over 25 chirps (1\,s). It looks ahead, which the live display cannot do.
+\item \textbf{Velocity} $v$: the slope of a straight line fitted to the path over a time window, only while motion is seen. $v>0$ means away from the phone.
+\end{itemize}
+The sonar measures range only. Sideways movement is therefore invisible, and $v$ is the velocity towards or away from the phone.
+\fig{walk_graphs}{Recording E with the detection of version~9. Top: path, with dashed lines at the floor marks. Bottom: velocity, fitted over 1\,s and over 2\,s. Gaps: no motion was seen, or no distance for part of the window.}{walkgraphs}
+\begin{change}
+The fit window is 51 chirps (2\,s) instead of 25 (1\,s). With 1\,s, steps in the path turn into false peaks of up to 1.6\,m/s in recording E, although the person walked at about 0.3 to 0.5\,m/s. With 2\,s the largest value is 0.8\,m/s.
+\end{change}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.36\linewidth]{app_graphs.png}
+\caption{The results screen in the simulator, with the log that the app saved during recording E. The black line is the time under the finger: 22.8\,s, 1.35\,m. The log comes from version~8, so it still contains the wrong distances at the 1\,m mark.}\label{fig:appgraphs}\end{figure}
+
+\textbf{Saw.} In simulated walks at 0.3, 0.5 and 1.0\,m/s the median velocity is right to 5\%. The typical speed, meaning the median of $|v|$ above 0.15\,m/s, is 0.34\,m/s in E and 0.25\,m/s in C. There is no independent measurement of the speed yet.
+
+\textbf{Read with care.} The peak of $-0.8$\,m/s at 74\,s follows a step in the path from 3.6 to 2.5\,m and is probably not real. Near the 4\,m mark the single distances scatter most, so the velocity is least reliable there. Changes faster than about 2\,s are smoothed away.
+
+\section{Does the Doppler effect matter?}\label{sec:doppler}
+\evidence{calculation, checked with a simulated moving echo}
+\textbf{Question.} A moving person shifts the frequency of the echo by $f_D=-2vf_c/c$, with the centre frequency $f_c=(f_0+f_1)/2=9.5$\,kHz. Does this falsify the distance or the velocity?
+
+\textbf{Distance: hardly.} The chirp sweeps through $B=5$\,kHz in $T=10$\,ms. A frequency shift therefore looks like a small delay, and the range reads
+\[ R_{\mathrm{measured}}=R+v\,\frac{f_cT}{B}=R+v\cdot 19\,\mathrm{ms}. \]
+At 0.5\,m/s this is 1\,cm, less than one range cell (3.5\,cm) and much less than the 10\,cm uncertainty of the marks. The echo loses less than 3\% of its amplitude up to 2\,m/s. A simulated echo from a moving reflector agrees with the formula to 3\,mm.
+
+\textbf{Velocity: not at all, if it is constant.} The error equals the true range 19\,ms later. The whole path is shifted in time, and its slope stays the same.
+
+\textbf{Could we use Doppler to measure the velocity?} Not directly. From one chirp to the next ($T_r=40$\,ms) the phase of the echo can only be followed up to
+\[ |v|<\frac{\lambda}{4T_r}=\frac{c/f_c}{4T_r}=0.23\,\mathrm{m/s}, \]
+where $\lambda=3.7$\,cm is the wavelength at $f_c$. Walking is faster than that, so the velocity would be ambiguous, as in a radar with a low pulse rate. The slope of the path has no such limit. Combining both is possible: the slope picks the right multiple of 0.46\,m/s, and the phase gives a finer value. We have not tried this.
+
+\section{Can the sonar map a room? A simulation}\label{sec:room}
+\evidence{simulated only}
+\textbf{Question.} Can a phone that is carried through a room find the walls, and how well must its position be known?
+
+\textbf{How it works.} For sound with a wavelength of 3.7\,cm a wall is a mirror. Its echo comes only from the point where the phone looks at it at a right angle. Let $\mathbf n$ be the unit vector from the origin towards the wall, at a right angle to it, $d$ the distance of the wall from the origin, and $\mathbf q_k$ the position of the phone at chirp $k$. The echo then comes from the range
+\[ R_k=d-\mathbf n\cdot\mathbf q_k . \]
+For every candidate $(\mathbf n,d)$ we read the matched filter output $y_k$ of each chirp at $R_k$ and add
+\[ E(\mathbf n,d)=\frac{\sum_b w_b\,\bigl|\sum_{k\in b} R_k\,y_k(R_k)\,e^{\,4\pi i R_k/\lambda}\bigr|^2}{w_0+\sum_b w_b}. \]
+$b$ is a block of 25 chirps (1\,s). Within a block the chirps are added with their phase, so the moving phone acts like one large antenna: a \textbf{synthetic aperture}, as in SAR. Between blocks only the power is added, which forgives slow drift. $\lambda$ is the wavelength at 9.5\,kHz, $w_b$ the weight of a block (how well the phone faced $\mathbf n$, and how far it moved across $\mathbf n$), and $w_0=1$ lowers directions that were hardly looked at. Candidates are 6° and 2\,cm apart, then 1° and 4\,mm around each wall found.
+
+\textbf{Simulated room.} A box of $4.2\times3.1\times2.5$\,m with reflections of up to three bounces (mirror images of the phone), 40 small objects, the person's body, and noise. The phone turns at arm's length (0.5\,m), level and raised by 45°, then points up and down. How strongly walls reflect, and how much the phone favours its bottom edge, are assumptions.
+
+\textbf{Tried: which errors matter?} Three scans per case. The phone's tracking was given one error at a time:
+\begin{itemize}
+\item \textbf{jitter:} independent for every chirp, standard deviation per axis. \textbf{Drift:} a random walk that reaches this size at the end. \textbf{Heading drift:} a slow rotation of the whole frame.
+\item \textbf{speaker offset:} the speaker is not where we think. \textbf{Clock offset:} sound and position do not belong to the same moment.
+\item \textbf{realistic:} jitter 2\,mm, drift 5\,cm, heading 2°, offset 1\,cm and clock 10\,ms together. These sizes are our guess for the iPhone, not a measurement.
+\end{itemize}
+\fig{room_errors}{Error study with the final version. A wall counts as found if its direction is right to 15° and its distance to 30\,cm. ``Phase destroyed'' gives every chirp a random phase.}{roomerrors}
+\textbf{Saw.} All six surfaces are found with up to 5\,mm of jitter or 10\,cm of drift. At 10\,mm of jitter, a quarter of the wavelength, the sum within a block breaks down. Without the phase, two of six walls are lost and many false ones appear. Drift passes into the distances but hides no wall. The sweep matters as much as the tracking: a level turn alone finds no floor and no ceiling, and half a turn misses a wall.
+
+\textbf{Read with care.} The distance errors of 0.0\,cm are not realistic. The simulation and the analysis use the same model of the sound, so the test only shows that the method is correct and which tracking errors it can bear.
+
+\section{Faults found before the first real scan}
+\evidence{simulated only}
+The first version passed its own test and still had four faults. We found them with a different kind of sweep and with a walk.
+\begin{enumerate}
+\item \textbf{False walls from holding still.} A phone at rest measures only a distance, so the echo of the ceiling fitted walls in every direction. Found with the perfectly steady test scan of the app.
+\item \textbf{Weak walls hidden by strong ones.} In some scans a wall was missed because others were much stronger.
+\item \textbf{The next chirp.} At the end of the 40\,ms period the direct sound of the next chirp begins to rise. It looked like a strong wall at 5.7 to 6\,m.
+\item \textbf{Edges taken for walls.} The edge between a wall and the ceiling returns sound too. A level sweep hardly measures height, so the edge was reported as a wall 23\,cm too far away.
+\end{enumerate}
+\begin{change}
+\begin{itemize}
+\item Blocks with little movement count less: half the weight at 1.5\,cm RMS across $\mathbf n$. The app asks for small circles at the ceiling and the floor.
+\item The strongest wall is taken first, its echo is subtracted, and the search starts again (\textbf{CLEAN}, known from radar). Only the part that follows this wall in phase is subtracted. Setting the whole time window to zero erased another wall whose echo arrived at the same time.
+\item The last 160 samples (57\,cm) of each period are not used. The largest range is now 6.3\,m.
+\item Of two echoes from the same direction the nearer one is the wall, unless it is more than 6\,dB weaker. Walls are taken as upright and floors as level if that explains the echo to within 1\,dB.
+\end{itemize}
+\end{change}
+Holding still at the ceiling and the floor still costs one of the six surfaces, but it no longer creates upright false walls in the test.
+
+\section{Walking through several rooms}\label{sec:walkrooms}
+\evidence{simulated only. App checked in the simulator with an artificial position}
+\textbf{Why.} The person wants to map a whole room or several rooms, so they walk as well as turn. Two things had to change: coverage now depends on the place, and walls are no longer endless planes.
+\begin{change}
+\begin{itemize}
+\item \textbf{Spots.} A new spot starts 1.5\,m away from all others. The walls are searched separately around every spot. Drift between spots then shifts a whole room a little, but does not blur it.
+\item \textbf{Floor plan.} Seen from above, the walls around one spot enclose a convex cell. The plan is the union of all cells. An L-shaped room needs a spot in each part. Echoes that seem to come from behind a wall do not cut the cell and drop out.
+\end{itemize}
+\end{change}
+\fig{room_walk}{Simulated walk through two rooms with three spots (orange). Blue: walls found. Dashed: true walls. Grey: path of the phone. Right: with the ``realistic'' tracking errors of \cref{sec:room}.}{roomwalk}
+\textbf{Saw.} In three simulated walks with realistic errors, all 18 surfaces (6 at each of 3 spots) were found each time. The largest distance error was 2.9\,cm. The plan and the true rooms overlap by 95 to 96\% (common area divided by total area), and its area is 22.8 to 22.9\,m$^2$ instead of 22.5. With perfect tracking the overlap is 99\%.
+
+\textbf{The app} has a new tab, \emph{Room}. (The dial described here was replaced in \cref{sec:dial} before the first real scan.) Apple's ARKit follows the position with the rear camera and the motion sensors, and the sonar records. The bottom edge of the phone is the direction of the sonar. Sound and position carry the time of the same system clock.
+\begin{itemize}
+\item \textbf{Dial} (\cref{fig:appscan}): like a compass with a fixed needle, with the direction of the phone at the top. It shows the spot where the person stands: 12 sectors of 30° for a level turn, the ceiling in the middle, the floor as a badge. The raised turn of \cref{sec:room} was left out, because ``level turn, up and down'' finds all six surfaces as well.
+\item A sector turns green after 1.5\,s. Time counts only with good tracking and below 35°/s.
+\item \textbf{Map:} path and all spots, green when complete. The app cannot know how many rooms there are, so the person decides when to finish.
+\end{itemize}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.78\linewidth]{app_scan.png}
+\caption{The scan screen in the simulator, with an artificial position: first spot, second spot, both complete. On the phone it is turned by 180° while the bottom edge points away, so that it can be read.}\label{fig:appscan}\end{figure}
+\textbf{Check of the whole chain.} The app's files from the simulator, with the sound replaced by simulated echoes of a room of $4.2\times5.2\times2.5$\,m, gave 4.20, 5.20 and 2.50\,m. This tests the file format, the axes and the clocks of the app together with the analysis, but not ARKit itself.
+
+\section{From a floor plan to a 3D point cloud}\label{sec:cloud}
+\evidence{simulated only}
+\textbf{The goal, stated by the owner before the first real scan:} a 3D reconstruction of the room from sonar, as a point cloud. The floor plan becomes a by-product.
+
+\textbf{What limits the cloud.} A smooth surface is a mirror for the sonar. At any moment only the point that the phone faces squarely answers. A LiDAR gets a point in every direction, the sonar only a few per chirp. The cloud therefore grows with the \emph{movement} of the phone: to get a point at 1.8\,m height on a wall, the phone must be at 1.8\,m height.
+
+\textbf{Method.}
+\begin{itemize}
+\item \textbf{Windows} of 75 chirps (3\,s), one every second. In each window we search up to 10 surfaces $(\mathbf n,d)$ down to $-22$\,dB below the strongest, one after the other, as in \cref{sec:room}.
+\item \textbf{Trace.} While the phone moves, the reflecting point slides along the surface: $\mathbf p_k=\mathbf q_k+R_k\,\mathbf n$. A point is kept every 5 chirps, but only if the echo was present at that moment: the coherent mean over 9 chirps must reach 30\% of the power of the whole window.
+\item \textbf{Two checks.} Two other windows must have a point within 10\,cm, seen from a similar side (25°). And the point must not lie more than 30\,cm behind a surface that the cloud already contains, because such echoes bounced more than once.
+\end{itemize}
+\textbf{Simulated room.} As before, with two pieces of furniture made of flat faces: a cupboard (2.0\,m high) and a low cabinet (0.75\,m). We score a cloud with two numbers. \textbf{Correct:} share of the points within 10\,cm of a true surface. \textbf{Covered:} share of all walls, floor, ceiling and furniture faces that have a point within 25\,cm.
+\fig{cloud_movement}{Five ways to scan the same simulated room, with the ``realistic'' tracking errors of \cref{sec:room}. The scans take 65\,s (2 spots), 131\,s (4 spots) and 94\,s (walks).}{cloudmovement}
+\textbf{Saw.} The way of moving decides. Turning on two spots covers 20\% of the surfaces, or 35\% with the hand moving up and down. Walking along the walls, facing the opposite wall, with the phone going up and down between 0.5 and 1.9\,m covers 61\%. The checks matter as well: they raise the correct share in that scan from 50 to 91\%, and lower the covered share from 92 to 61\%.
+
+\textbf{Test on unseen scans.} The limits of the two checks were chosen on one of these scans. We then ran four other scans once (\cref{tab:unseen}).
+\begin{table}[H]\small\centering
+\caption{Scans that were not used to choose the limits, with realistic tracking errors. ``Outside'': wrong points outside the room. ``Inside'': points in the room more than 20\,cm from any surface.}\label{tab:unseen}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Scan & Points & Correct & Covered & Outside & Inside\\\midrule
+Same room, 1 & 2908 & 93\% & 59\% & 5.6\% & 0.1\%\\
+Same room, 2 & 3029 & 94\% & 60\% & 4.1\% & 0.0\%\\
+Other room, 3 & 2946 & 88\% & 54\% & 8.6\% & 0.5\%\\
+Other room, 4 & 3055 & 90\% & 54\% & 5.2\% & 0.2\%\\
+\bottomrule\end{tabular}\end{table}
+\fig{cloud}{Scan 3 of \cref{tab:unseen}, a room of $5.0\times3.8\times2.6$\,m. Left: 2946 points, dark is high. Lines: true edges. Right: the same from above without floor and ceiling. Orange: path of the phone. Most wrong points lie just outside the corners.}{cloud}
+\textbf{Smaller rooms are harder.} A room of $3.6\times3.0$\,m gave 84\% correct points. The artificial scan of the app in a room of $3.4\times2.75$\,m gave 75\% correct and 49\% covered.
+
+\textbf{Read with care.} The simulated sound passes through furniture, so walls appear behind the cupboard. A real scan will not see them. Real furniture is also less flat than these faces. We expect the real cloud to be worse in both numbers.
+
+\section{A new dial for the app}\label{sec:dial}
+\evidence{app checked in the simulator with an artificial position}
+\begin{change}
+The dial of \cref{sec:walkrooms} would have guided the person to the poorer scan: turning on spots. It now shows the whole room (\cref{fig:approom}).
+\begin{itemize}
+\item \textbf{Four walls}, unfolded around the room, with the phone's direction at the top as on a compass. The scan starts with the phone pointing straight at one of them.
+\item \textbf{Each wall} is divided along its length into steps of about 1\,m and into three heights of the phone: more than 0.25\,m below the start height, around it, and more than 0.25\,m above. A cell is green after 0.3\,s with good tracking, when the phone points at the wall to 25°.
+\item \textbf{Length of a wall.} The app cannot know it. It divides the range in which the phone has moved, so the dial grows with the walk. Steps of 0.5\,m were too short: they take 2\,s to pass, but one stroke up and down takes 4\,s.
+\item \textbf{Ceiling and floor} are badges. They fill while the person walks through the room and points there.
+\item \textbf{Next room} starts a fresh dial. The recording continues, so all rooms end up in one cloud.
+\end{itemize}
+\end{change}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.78\linewidth]{app_room.png}
+\caption{The new dial in the simulator. Green: covered. Outer row: phone held high. Inside: path of the phone. Large dot: position along the wall and height.}\label{fig:approom}\end{figure}
+Green means that the phone was in the right place. It does not mean that an echo was found: the app does not compute the cloud yet. The Mac does this after the scan, in about 40\,s for a scan of 70\,s, and writes a page that shows the cloud in 3D and a PLY file.
+
+\section{A short live session with version 9}
+\evidence{measured, \f{20261218_124101} (F), a new recording, 66\,s}
+\textbf{Saw.} We found this session on the phone when the room scan was installed. It was made at 12:41, before the work on the room scan. The log shows somebody moving back and forth between 0.6 and 2.1\,m. No samples were lost, and the app's log agrees with Python for all 1639 chirps, so \textbf{version~9 runs on the phone as designed}.
+
+\textbf{What it does not show.} The true positions were not noted, and the walk did not go to the 4\,m mark. The distance rules of version~9 are therefore still unconfirmed, and the walk below is still needed.
+
+\section{The first real room scan}\label{sec:firstscan}
+\evidence{measured, \f{20261218_152844} (G), one scan of 559\,s. No tape measurements yet}
+\textbf{Saw.} The sound was complete: no lost samples, no clipping. The cloud shows a room with four sides and a ceiling at two heights (\cref{fig:realcloud}). But the scan took 9 minutes instead of the planned 2, and the floor was never scanned. Two faults explain this and the first, blurred version of the cloud.
+
+\textbf{Fault 1: the dial asked for the wrong thing.} ARKit moved its coordinate frame once, 3.6\,s after the start: the heading turned by 104° and the height changed by 0.26\,m. The dial had fixed its start 0.1\,s earlier. All heights were then wrong by 0.26\,m. We replayed the recorded movement through the app's dial: it said ``Phone down'' for 417 of the 559\,s. It also asks for the floor only after all walls and the ceiling are complete, so it never did. The recorded positions are not affected, because the app saves them without the dial's reference. We do not know why ARKit moved the frame at that moment.
+
+\textbf{Fault 2: wrong positions after a loss of tracking.} When ARKit loses track it continues with a guess. Once it recognises the room, it jumps to the right place. After the loss at 463\,s this took 25\,s, and the jump was 44\,cm in one frame. ARKit calls the tracking ``normal'' during that time.
+\begin{change}
+\begin{itemize}
+\item \textbf{Dial:} its start is fixed only after one second without jumps, and fixed again if a jump follows within 10\,s. Ceiling and floor can be scanned at any time. 75\% of a wall, of the ceiling or of the floor is enough, since furniture blocks the rest. With the same movement, the corrected dial says ``down'' for 63\,s instead of 417\,s.
+\item \textbf{Positions:} a step faster than 3\,m/s is a correction by ARKit, not a hand. Positions between a loss of tracking and such a jump are dropped if the jump follows within 30\,s. No window of the analysis may cross a jump. This leaves 89\% of the scan.
+\item \textbf{Cloud:} it is turned so that the walls are parallel to $x$ and $y$.
+\end{itemize}
+\end{change}
+\fig{real_cloud}{The real cloud after the corrections, 5851 points. The colour is the time of the measurement, the black line the path of the phone. $z$ is the height above the position where ARKit's frame starts, not above the floor. A few points lie outside the axes.}{realcloud}
+\textbf{Does a surface stay in place?} This can be tested without a tape, when a surface was measured more than once (\cref{tab:passes}). The surfaces were chosen by eye.
+\begin{table}[H]\small\centering
+\caption{Median position of a surface along its normal, for passes at least 40\,s apart. In brackets: start of the pass and number of points.}\label{tab:passes}
+\begin{tabular}{@{}llr@{}}\toprule
+Surface & Passes (m) & Largest difference\\\midrule
+Right wall, near part & 1.692 (101\,s, 87), 1.669 (228\,s, 410) & 2\,cm\\
+Near wall & $-1.683$ (110\,s, 22), $-1.736$ (204\,s, 252) & 5\,cm\\
+Ceiling, near part & 2.059 (127\,s, 47), 2.101 (212\,s, 23), 2.107 (333\,s, 20) & 5\,cm\\
+Ceiling, far part & 1.373 (319\,s, 230), 1.472 (412\,s, 17) & 10\,cm\\
+Left wall & $-1.802$ (148\,s, 370), $-1.666$ (485\,s, 107) & 14\,cm\\
+\bottomrule\end{tabular}\end{table}
+The first three agree to 5\,cm. The last two differ by 10 and 14\,cm. Their second passes came shortly before or after the losses of tracking at 425 and 463\,s, so a shifted position is the likely reason. It is not proven.
+
+\textbf{What the cloud says about the room.} The left wall and the near part of the right wall are 3.48\,m apart. The far part of the right wall lies 0.28\,m further out. The ceiling is 0.69\,m lower in the far part of the room. These numbers are written down before the tape measurement. The far wall was seen mostly along its upper edge, at about $y=3.9$\,m, so the length of the room is less certain.
+
+\textbf{What we cannot say.} Whether these surfaces are walls, furniture or a lowered ceiling. How many points are correct. The room height, because the floor is missing. The points in the middle of the room may be furniture, the person, or false. The floor plan of \cref{sec:walkrooms} failed on this scan: its outlines do not match the cloud.
+
+\section{A room scanner with the iPad's LiDAR}\label{sec:lidar}
+\evidence{simulated only. The app ran in the iPad simulator, not yet on an iPad}
+\textbf{Why.} The owner put the sonar on hold and asked for the same reconstruction with the LiDAR of an iPad Pro (11 inch, 3rd generation). A LiDAR times infrared light with a wavelength of about 1\,\textmu m. At this wavelength walls are rough and scatter light in all directions, so nearly every surface answers from any angle. For the sonar ($\lambda=3.7$\,cm) walls are mirrors.
+
+\textbf{Method.} ARKit gives a depth image $d(u,v)$ of $256\times192$ pixels and the pose of the camera. $u$ and $v$ are the column and row of a pixel, $d$ the depth along the camera axis, $f$ the focal length and $(c_u,c_v)$ the image centre in pixels. The point in the camera frame (right, up, backwards) is
+\[\mathbf p=\Big(\frac{u-c_u}{f}\,d,\;-\frac{v-c_v}{f}\,d,\;-d\Big),\]
+and the pose moves it into the room. We use 10 images per second. All points in a cube of 1\,cm are averaged with weight $1/d^2$, because the noise grows with distance. The cube counts after 3 images. Pixels at the edge of objects are left out, since they average foreground and background.
+
+\textbf{Test with a known answer.} A computed room of $4.2\times5.2\times2.5$\,m with sofa, cabinet, TV, table and wardrobe, and depth noise of 0.5\% (assumed, not measured). In the first run half of the points were within 4.8\,mm of a true surface, and 98\% within 2\,cm. TV and table were complete. One depth image takes 5\,ms on the Mac.
+
+\textbf{Question of the owner: is tilting enough,} or must the iPad go up and down like the iPhone? \Cref{tab:tilt}: tilting is enough. A LiDAR sees a whole field of view from one place. The table shows the share of all surfaces with a point nearby (in the same or a neighbouring 5\,cm cube).
+\begin{table}[H]\small\centering
+\caption{Simulated scans of the same room, 400 depth images each.}\label{tab:tilt}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Movement & All surfaces & Floor & Ceiling & Top of the wardrobe\\\midrule
+Elbow height (1.1\,m), tilting & 91\% & 88\% & 97\% & 26\%\\
+Up and down 0.8 to 1.9\,m, tilting & 93\% & 92\% & 98\% & 26\%\\
+Elbow height, always level & 70\% & 52\% & 31\% & 26\%\\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.95\linewidth]{ipad_viewer.png}
+\caption{The viewer in the iPad simulator, with the computed room (1.4 million points). Left: colours of the camera. Right: shape only, ceiling cut off. Black areas were not seen.}\label{fig:ipad}\end{figure}
+\textbf{Found and corrected in the simulator:} the graphics code had an error that shows only when the app runs, so the viewer stayed empty (now a test). A swipe to the right closed the viewer instead of turning the room (now a page of its own).
+
+\textbf{Read with care.} The simulation has no tracking errors, no glass and no glossy surfaces, and its noise is a guess. A real scan will be worse.
+
+\section{The first two real iPad scans}\label{sec:ipadreal}
+\evidence{measured, two scans of the same rooms on 21 December 2026. No tape measurement yet}
+\textbf{Tried.} The app was installed on the iPad. Scan 1 took 182\,s and gave 2.07 million points, scan 2 took 285\,s and gave 2.01 million. The iPad kept up with 9.9 depth images per second. Tracking was never lost.
+
+\textbf{How it was checked.} There is no known answer, so we test whether each scan agrees with itself and with the other one.
+\begin{itemize}
+\item \emph{Spread $\sigma$}: every wall, floor or furniture surface is cut into pieces of about 30\,cm. $\sigma$ is the robust standard deviation of the points from the plane fitted to their piece. Only points within 3\,cm of the plane count, so $\sigma$ cannot show larger errors.
+\item \emph{Doubled pieces}: a second parallel layer, 3 to 30\,cm away, seen from the same side. Real furniture, such as a shelf in front of a wall, also counts.
+\item \emph{Scan against scan}: scan 2 is turned and shifted onto scan 1 as a rigid body. Then we take the distance $\delta$ along the surface normal to the nearest similar surface.
+\end{itemize}
+On an artificial room the method recovered a known turn and shift to 1\,cm, a spread of 4\,mm and a wall doubled by 12\,cm. The first version halved the spread of walls lying on the border between two pieces. The test found this.
+
+\begin{table}[H]\small\centering
+\caption{The two real scans.}\label{tab:ipadreal}
+\begin{tabular}{@{}lrr@{}}\toprule
+ & Scan 1 & Scan 2\\\midrule
+Spread $\sigma$, half of the pieces below & 11\,mm & 10\,mm\\
+Spread $\sigma$, 90\% of the pieces below & 16\,mm & 17\,mm\\
+Doubled pieces & 6\% & 16\%\\
+Position corrections by ARKit & 0 & 1 (0.19\,m, 3.0$^\circ$)\\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{ipad_scans.pdf}
+\caption{a) Scan 1 from above, without the ceiling. b) Horizontal slice through both scans. Scan 2 (orange) has tilted and doubled walls. c) Number of points along $y$ at the far wall. Scan 2 shows it a second time, up to 0.2\,m too near.}\label{fig:ipadreal}\end{figure}
+
+\textbf{Saw.} Scan 1 is consistent. Scan 2 is locally just as sharp, but bent. Its far wall appears twice, about 0.2\,m apart. At 192.5\,s, 0.8\,m from the starting point, ARKit moved its position by 0.19\,m and turned it by 3.0$^\circ$ within 0.1\,s. The likely reason: it recognised the start and corrected the drift collected on the way (a loop closure). The app counts this as two jumps, because it lasted two images. It keeps the points recorded before with their old, wrong positions. About 80\% of the points of scan 2 have a similar surface of scan 1 within 30\,cm. Of these, half lie within $|\delta|=15$\,mm and 76\% within 5\,cm.
+
+\textbf{Against the sonar.} Three numbers of \cref{sec:firstscan}, written down before the LiDAR scan, can be compared with scan 1. The owner confirmed that both were made in the same room.
+\begin{table}[H]\small\centering
+\caption{Sonar scan G and LiDAR scan 1.}\label{tab:sonarlidar}
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & Sonar & LiDAR & Difference\\\midrule
+Left wall to right wall & 3.48\,m & 3.46\,m & 2\,cm\\
+Step in the right wall & 0.28\,m & 0.27\,m & 1\,cm\\
+Step in the ceiling & 0.69\,m & 0.76\,m & 7\,cm\\
+\bottomrule\end{tabular}\end{table}
+The high ceiling (3.16\,m) and the far part of the right wall rest on few LiDAR points (1372 and 737). The ceiling heights of the sonar differed by up to 10\,cm between passes.
+
+\textbf{Decided.} Scan 1 becomes the reference, scan 2 does not. \textbf{Not known:} the true error. Both scans can share an error of scale, so a tape is needed. Predictions from scan 1, written down first: left to right wall 3.46\,m, height of the low ceiling 2.40\,m.
+
+\section{Repairing a scan after a position correction}\label{sec:repair}
+\evidence{simulated drift, partly in the real rooms. Not yet tried on a real scan with drift}
+\textbf{Tried first: spread the correction.} Before 192.5\,s the positions of scan 2 were wrong by up to 0.19\,m. Perhaps the error grew evenly, so that each point only needs its share of the correction. The points of scan 2 were dated by the images that could see them, and moved by a share growing with time, with the path walked or with the turning. This did not help: the median distance to scan 1 went from 11 to 13\,mm. So the drift was uneven, and its course must come from the data.
+
+\textbf{Method.} The app now keeps all depth images until the end of the scan (about 150\,MB per minute, then deleted). The scan is cut into segments $k=1\dots K$ of 3\,s, in which the drift is small. Each segment gets a small rigid movement $T_k$. All $T_k$ together minimise
+\[\sum_{(i,j)}\frac{40}{N_{ij}}\sum_{n=1}^{N_{ij}} w_n\,\frac{\big[\mathbf m_n\cdot(T_i\mathbf p_n-T_j\mathbf q_n)\big]^2}{\sigma_s^2}
++\sum_{k}\Big(\frac{|\Delta\mathbf t_k|^2}{\sigma_t^2}+\frac{|\Delta\boldsymbol\theta_k|^2}{\sigma_\theta^2}\Big)+\sum_k\frac{|\boldsymbol\tau_k|^2}{\sigma_\tau^2}.\]
+\begin{itemize}
+\item First sum, surfaces: $i$ and $j$ are two segments that saw the same place. $\mathbf p_n$ is a point of $i$, $\mathbf q_n$ the matching point of $j$, $\mathbf m_n$ the surface normal there, $N_{ij}$ the number of matches and $\sigma_s=1$\,cm. Neighbouring points err together, so each pair counts like 40 independent points. The weight $w_n$ falls from 1 to 0 for distant matches, which are often wrong.
+\item Second sum, smooth motion: $\Delta\mathbf t_k$ and $\Delta\boldsymbol\theta_k$ are the shift and the turn between the movements of segments $k$ and $k+1$. ARKit is good over short times: $\sigma_t=1$\,cm, $\sigma_\theta=0.2^\circ$. At a sudden correction the known jump is taken out first, and $\sigma_t=3$\,cm, $\sigma_\theta=1^\circ$.
+\item Third sum: $\boldsymbol\tau_k$ is the tilt of $T_k$ against the vertical, which ARKit knows from gravity, with $\sigma_\tau=0.3^\circ$.
+\end{itemize}
+The first segment is fixed. Matches are searched up to 30\,cm away at first and 5\,cm at the end. A second round uses segments of 1.5\,s. Then the cloud is built again from all images. The result is used only if surfaces seen at different times agree at least 5\% better than before. These settings were chosen by judgement, not tuned.
+
+\textbf{Test in the simulated room.} Drift of 0.19\,m and 3$^\circ$, most of it within 9\,s. The worst position error fell to 13\,mm (35\,mm without the second round). A scan without drift was left unchanged.
+
+\textbf{Test in the real rooms.} Scan 1 served as the world and the path of scan 2 as the movement. Depth images were computed from them, with a known, uneven drift (\cref{fig:repair}).
+\begin{table}[H]\small\centering
+\caption{Computed scan of the real rooms with a known drift, 946 images.}\label{tab:repair}
+\begin{tabular}{@{}lrr@{}}\toprule
+ & Before & After the repair\\\midrule
+Largest error of the iPad's position & 190\,mm & 21\,mm\\
+Points within 2\,cm of the true surface & 75\% & 93\%\\
+Points within 5\,cm of the true surface & 88\% & 100\%\\
+Doubled pieces & 26\% & 0.5\%\\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{repair.pdf}
+\caption{Computed scan of the real rooms. a, b) Horizontal slice 1.65 to 1.85\,m above the floor. c) Distance between the reported and the true position of the iPad.}\label{fig:repair}\end{figure}
+The app also repaired a drifting scan in the iPad simulator from start to end.
+
+\textbf{Read with care.} The noise is simulated, and real depth errors are not independent from pixel to pixel. In a long, bare corridor the surfaces say nothing about the position along it. Scan 2 itself cannot be repaired, because its depth images were not kept.
+
+\section{The sonar cloud laid over the LiDAR scan}\label{sec:overlay}
+\evidence{measured, sonar scan G of 18 December and LiDAR scan 1 of 21 December 2026}
+\textbf{Tried.} \Cref{tab:sonarlidar} compares three single numbers. Now the whole sonar cloud is laid over the LiDAR cloud. We use the sonar cloud made with windows of 9\,s instead of 3\,s. It has 24\,793 points instead of 5851.
+
+\textbf{Method.} The sonar cloud is turned about the vertical by an angle and shifted in three directions. It is never stretched, so an error of scale would stay visible. These four numbers are chosen so that the sonar points come close to LiDAR surfaces that face a similar way. Only points on nearly upright or level surfaces along the main directions of the room take part in the fit. Points further than 15\,cm away count no more than those at 15\,cm, so stray echoes do not pull the result.
+
+\textbf{Control.} A furnished flat has surfaces everywhere, so some points agree by chance. The same fit was therefore started from the three wrong turns of the walls as well.
+\begin{table}[H]\small\centering
+\caption{Share of all 24\,793 sonar points within a given distance of any LiDAR surface, after the best fit from each start.}\label{tab:overlay}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Start & Within 5\,cm & Within 10\,cm & Within 20\,cm & Median distance\\\midrule
+Correct turn & 29\% & 39\% & 50\% & 20\,cm\\
+Turned by $90^\circ$ & 17\% & 27\% & 36\% & 40\,cm\\
+Turned by $180^\circ$ & 28\% & 34\% & 40\% & 29\,cm\\
+Turned by $270^\circ$ & 12\% & 29\% & 40\% & 42\,cm\\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{sonar_on_lidar.pdf}
+\caption{Sonar points (orange) over LiDAR scan 1 (grey). a) From above, without floor and ceiling. Blue: path of the iPhone. b) From the side. 2.3\% of the sonar points lie outside panel b.}\label{fig:overlay}\end{figure}
+
+\textbf{Saw.} The near wall, the left and right walls and both ceiling heights fall into place together (\cref{fig:overlay}). Over the whole cloud the agreement is modest: 39\% of the points lie within 10\,cm of a surface, and the wrong turns reach 27 to 34\%. The correct turn is the best in every column, but its lead is small.
+
+\textbf{Possible reasons for the rest}, not tested one by one: echoes that bounced more than once, wrong positions after ARKit lost track (\cref{sec:firstscan}), things that moved in the three days between the scans, and surfaces that the LiDAR did not see.
+
+\textbf{Read with care.} The position was fitted to the same agreement that is reported, so this tests the shape and not the absolute accuracy. Both clouds still need the tape.
+
+\section{Next: a tape measurement, and a second room scan}
+\textbf{Live walk.} The same walk with version~9. The settings stay fixed. The test is passed if the app shows between 0.95 and 1.25\,m at the end of every stop at the 1\,m mark, and between 3.95 and 4.25\,m at the 4\,m mark. These limits are the mean measured positions of entry~11 (1.10 and 4.12\,m) with about $\pm0.15$\,m, written down before the walk.
+
+\textbf{Room scan.} First compare the distances of \cref{sec:firstscan} with a tape. The limits from before the scan still hold: at least three of the four walls visible, opposite walls right to 10\,cm, the height to 5\,cm. The first limit seems to be met, the second needs the tape, the third needs the floor. Then scan the same room again with the corrected dial, including the floor, in about 3 minutes. The iPad's LiDAR can later give the true surfaces, so that ``correct'' and ``covered'' can be measured for real rooms too.
+
+\section*{Not tested yet}
+\begin{itemize}
+\item \textbf{The room scan against a tape.} It was only compared with itself and with the LiDAR (\cref{sec:overlay}). Nor do we know the time error between sound and position.
+\item The corrected dial on the real phone.
+\item \textbf{The iPad scans against a tape.} They were only compared with each other and with the sonar.
+\item The repair of a real scan with drift, and how long it takes on the iPad.
+\item The position of the speaker relative to the camera (12.5\,cm along, 1.7\,cm across). It is an estimate.
+\item Surfaces hidden behind furniture, curtains, glass and open doors. They are not in the simulation.
+\item Distances between the marks, while walking. The tape measure only checks the stops.
+\item Rare false alarms: this needs an empty recording of an hour or more.
+\item The distance rules of version 9 on a new recording, and in a room with fewer reflections.
+\item The velocity against an independent measurement.
+\item Long live sessions: battery, heat and interruptions.
+\item Faster walking, other clothing, sideways movement, more than one person.
+\item Front and back microphones, and distortion at high volume.
+\item Other positions and rooms. All sweeps were made in one place on one day.
+\item Walking noise comes from 8\,s of one recording.
+\item The distances of the static echoes against a tape measure.
+\item Tuning of the detector on real data. Its settings still come from the simulation, for the old band.
+\end{itemize}
+
+\section*{How to reproduce}
+Run from the project folder. Recordings stay on the Mac and are not in the repository.
+\begin{table}[H]\small\centering
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+Entry & Script\\\midrule
+1--3 & \f{analysis/03_tune_settings.py}, \f{analysis/03_simulated_benchmark.py}\\
+4 & \f{analysis/00_check_recording.py}, \f{analysis/03_detect.py}\\
+5--6 & \f{analysis/01_response.py}, \f{analysis/01_compare.py}, \f{analysis/01_band_choice.py}, \f{analysis/01_external_tones.py}. Scores: \f{docs/lab_report/band_choice.json}\\
+8--9 & \f{analysis/04_first_walks.py}. Numbers: \f{docs/lab_report/first_walks.json}\\
+10 & \f{analysis/04_edge_bias.py}. Numbers: \f{docs/lab_report/edge_bias.json}\\
+11--12 & \f{analysis/04_accuracy.py}. Numbers: \f{docs/lab_report/accuracy.json}\\
+13 & \f{analysis/05_live_replay.py}, \f{analysis/05_live_figure.py}. Numbers: \f{docs/lab_report/live.json}\\
+14--15 & \f{analysis/05_first_live_walk.py}. Numbers: \f{docs/lab_report/first_live_walk.json}\\
+16 & \f{analysis/05_walk_graphs.py}. Numbers: \f{docs/lab_report/walk_graphs.json}\\
+17 & \f{tests/test_doppler.py}\\
+18--19 & \f{analysis/06_simulated_room.py}, \f{analysis/06_figures.py}, \f{tests/test_mapping.py}. Numbers: \f{docs/lab_report/room_simulation.json}\\
+20 & \f{analysis/06_simulated_walk.py}. Numbers: \f{docs/lab_report/room_walk.json}. \\
+21 & \f{analysis/06_point_cloud.py}, \f{analysis/06_cloud_figure.py}, \f{tests/test_pointcloud.py}. Numbers: \f{docs/lab_report/point_cloud.json}\\
+22 & \f{tests/test_coverage.py}\\
+24 & \f{analysis/06_room_scan.py}, \f{analysis/07_first_room_scan.py}, \f{tests/test_poses.py}. Numbers: \f{docs/lab_report/first_room_scan.json}\\
+25 & \f{tests/test_lidar.py}, \f{analysis/09_tilt_or_lift/main.swift}. App: \f{ipad/}\\
+26 & \f{analysis/10_ipad_scans.py}, \f{sonar/lidar.py}, \f{tests/test_ipad_scans.py}. Numbers: \f{docs/lab_report/ipad_scans.json}\\
+27 & \f{analysis/11_spread_correction.py}, \f{analysis/12_repair_on_real_flat.py}, \f{tests/test_repair.py}. App: \f{Repair.swift}, \f{FrameStore.swift}. Numbers: \f{docs/lab_report/repair.json}\\
+28 & \f{analysis/13_sonar_on_lidar.py}, after \f{analysis/06_room_scan.py} with 9\,s. Numbers: \f{docs/lab_report/sonar_on_lidar.json}\\
+Other figures & \f{docs/lab_report/make_figures.py}\\
+\bottomrule\end{tabularx}\end{table}
+\end{document}

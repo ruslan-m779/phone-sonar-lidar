@@ -1,0 +1,181 @@
+{
+ "alarm_walking": 0.9887737478411054,
+ "edge_walking": 1.0,
+ "walking_chirps": 1158,
+ "moving_walking": {
+  "version 8, C": 0.9972627737226277,
+  "version 8, E": 0.9887737478411054,
+  "version 9, C": 0.9972627737226277,
+  "version 9, E": 0.9887737478411054
+ },
+ "standing": {
+  "version 8, C": {
+   "near": [
+    {
+     "shown_at_end": 1.1,
+     "range_shown": [
+      1.1,
+      1.6
+     ]
+    }
+   ],
+   "far": [
+    {
+     "shown_at_end": 4.09,
+     "range_shown": [
+      4.09,
+      4.17
+     ]
+    }
+   ]
+  },
+  "version 8, E": {
+   "near": [
+    {
+     "shown_at_end": 1.35,
+     "range_shown": [
+      1.06,
+      1.82
+     ]
+    },
+    {
+     "shown_at_end": 1.96,
+     "range_shown": [
+      1.1,
+      2.32
+     ]
+    },
+    {
+     "shown_at_end": 1.49,
+     "range_shown": [
+      1.35,
+      2.07
+     ]
+    }
+   ],
+   "far": [
+    {
+     "shown_at_end": 4.09,
+     "range_shown": [
+      4.09,
+      4.38
+     ]
+    },
+    {
+     "shown_at_end": 4.09,
+     "range_shown": [
+      4.09,
+      4.42
+     ]
+    }
+   ]
+  },
+  "version 9, C": {
+   "near": [
+    {
+     "shown_at_end": 1.1,
+     "range_shown": [
+      1.1,
+      1.1
+     ]
+    }
+   ],
+   "far": [
+    {
+     "shown_at_end": 4.02,
+     "range_shown": [
+      4.02,
+      4.02
+     ]
+    }
+   ]
+  },
+  "version 9, E": {
+   "near": [
+    {
+     "shown_at_end": 1.06,
+     "range_shown": [
+      1.06,
+      1.06
+     ]
+    },
+    {
+     "shown_at_end": 1.06,
+     "range_shown": [
+      1.06,
+      1.39
+     ]
+    },
+    {
+     "shown_at_end": 1.1,
+     "range_shown": [
+      1.1,
+      1.28
+     ]
+    }
+   ],
+   "far": [
+    {
+     "shown_at_end": 4.09,
+     "range_shown": [
+      4.09,
+      4.09
+     ]
+    },
+    {
+     "shown_at_end": 4.09,
+     "range_shown": [
+      3.55,
+      4.09
+     ]
+    }
+   ]
+  }
+ },
+ "window_0.5s": {
+  "near": [
+   1.0608970068203558,
+   1.0608970068203558,
+   1.0608970068203558
+  ],
+  "far": [
+   4.14774322407537,
+   4.129691491810721
+  ],
+  "difference": 3.07782035112269
+ },
+ "window_1.0s": {
+  "near": [
+   1.0608970068203558,
+   1.0608970068203558,
+   1.0970004713496542
+  ],
+  "far": [
+   4.093588027281423,
+   4.093588027281423
+  ],
+  "difference": 3.020656532284634
+ },
+ "window_1.5s": {
+  "near": [
+   1.0970004713496542,
+   1.0970004713496542,
+   1.0970004713496542
+  ],
+  "far": [
+   4.093588027281423,
+   4.093588027281423
+  ],
+  "difference": 2.996587555931769
+ },
+ "behind_walking": [
+  70.0,
+  92.0,
+  99.0
+ ],
+ "behind_stopping_near": [
+  34.0,
+  63.0,
+  85.0
+ ]
+}

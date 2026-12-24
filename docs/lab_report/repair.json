@@ -1,0 +1,16 @@
+{
+ "before": {
+  "worst_position_mm": 189.50513758946065,
+  "median_mm": 9.56880298472941,
+  "within_2cm": 74.61826542630847,
+  "within_5cm": 88.31486666619648,
+  "doubled_percent": 25.86027111574557
+ },
+ "after": {
+  "worst_position_mm": 20.871651389237112,
+  "median_mm": 7.566432334743449,
+  "within_2cm": 92.49308708565187,
+  "within_5cm": 100.0,
+  "doubled_percent": 0.4571428571428572
+ }
+}

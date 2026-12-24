@@ -1,0 +1,350 @@
+{
+ "real recording, window 3 s": {
+  "points": 4731,
+  "raw": 30662,
+  "left": {
+   "points": 911,
+   "spread_cm": 8.3
+  },
+  "right": {
+   "points": 349,
+   "spread_cm": 7.4
+  },
+  "near": {
+   "points": 274,
+   "spread_cm": 7.3
+  }
+ },
+ "real recording, window 9 s": {
+  "points": 23579,
+  "raw": 89722,
+  "left": {
+   "points": 4880,
+   "spread_cm": 9.7
+  },
+  "right": {
+   "points": 2386,
+   "spread_cm": 9.0
+  },
+  "near": {
+   "points": 2591,
+   "spread_cm": 7.4
+  }
+ },
+ "as now": {
+  "duration_s": 248,
+  "noise_rms": 0.00127,
+  "antenna_m": 0.3,
+  "points": 14299,
+  "correct": 0.675,
+  "covered": 0.335,
+  "furniture": 0.127,
+  "tv": 0.0,
+  "objects": 0.0
+ },
+ "higher band 14-18 kHz, ideal phone": {
+  "duration_s": 248,
+  "noise_rms": 0.00127,
+  "antenna_m": 0.3,
+  "points": 7867,
+  "correct": 0.692,
+  "covered": 0.302,
+  "furniture": 0.19,
+  "tv": 0.0,
+  "objects": 0.05
+ },
+ "higher band 14-18 kHz, this phone": {
+  "duration_s": 248,
+  "noise_rms": 0.0027,
+  "antenna_m": 0.3,
+  "points": 7708,
+  "correct": 0.71,
+  "covered": 0.298,
+  "furniture": 0.182,
+  "tv": 0.0,
+  "objects": 0.0
+ },
+ "wider band 5-12 kHz": {
+  "duration_s": 248,
+  "noise_rms": 0.00112,
+  "antenna_m": 0.3,
+  "points": 14983,
+  "correct": 0.654,
+  "covered": 0.344,
+  "furniture": 0.134,
+  "tv": 0.0,
+  "objects": 0.0
+ },
+ "twice as many chirps": {
+  "duration_s": 248,
+  "noise_rms": 0.00127,
+  "antenna_m": 0.31,
+  "points": 30359,
+  "correct": 0.609,
+  "covered": 0.37,
+  "furniture": 0.201,
+  "tv": 0.024,
+  "objects": 0.05
+ },
+ "longer window, 9 s": {
+  "duration_s": 248,
+  "noise_rms": 0.00127,
+  "antenna_m": 0.71,
+  "points": 57235,
+  "correct": 0.702,
+  "covered": 0.394,
+  "furniture": 0.214,
+  "tv": 0.0,
+  "objects": 0.0
+ },
+ "wide, steady movement": {
+  "duration_s": 111,
+  "noise_rms": 0.00127,
+  "antenna_m": 1.59,
+  "points": 3077,
+  "correct": 0.875,
+  "covered": 0.557,
+  "furniture": 0.27,
+  "tv": 0.0,
+  "objects": 0.0
+ },
+ "wide, steady movement, 3 degree search": {
+  "duration_s": 111,
+  "noise_rms": 0.00127,
+  "antenna_m": 1.59,
+  "points": 3576,
+  "correct": 0.879,
+  "covered": 0.623,
+  "furniture": 0.281,
+  "tv": 0.0,
+  "objects": 0.0
+ },
+ "wide movement and 14-18 kHz, this phone": {
+  "duration_s": 111,
+  "noise_rms": 0.0027,
+  "antenna_m": 1.59,
+  "points": 2170,
+  "correct": 0.863,
+  "covered": 0.463,
+  "furniture": 0.205,
+  "tv": 0.0,
+  "objects": 0.0
+ },
+ "tv": {
+  "0.25 m/s, 7-12 kHz, TV": [
+   {
+    "duration_s": 13,
+    "points_on_tv": 22,
+    "tv_covered": 0.26
+   },
+   {
+    "duration_s": 13,
+    "points_on_tv": 19,
+    "tv_covered": 0.31
+   },
+   {
+    "duration_s": 13,
+    "points_on_tv": 16,
+    "tv_covered": 0.3
+   }
+  ],
+  "0.25 m/s, 7-12 kHz, no TV": [
+   {
+    "duration_s": 13,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   },
+   {
+    "duration_s": 13,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   },
+   {
+    "duration_s": 13,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   }
+  ],
+  "0.25 m/s, 14-18 kHz, TV": [
+   {
+    "duration_s": 13,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   },
+   {
+    "duration_s": 13,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   },
+   {
+    "duration_s": 13,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   }
+  ],
+  "0.25 m/s, 14-18 kHz, no TV": [
+   {
+    "duration_s": 13,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   },
+   {
+    "duration_s": 13,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   },
+   {
+    "duration_s": 13,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   }
+  ],
+  "0.1 m/s, 7-12 kHz, TV": [
+   {
+    "duration_s": 32,
+    "points_on_tv": 249,
+    "tv_covered": 1.0
+   },
+   {
+    "duration_s": 32,
+    "points_on_tv": 264,
+    "tv_covered": 1.0
+   },
+   {
+    "duration_s": 32,
+    "points_on_tv": 239,
+    "tv_covered": 0.99
+   }
+  ],
+  "0.1 m/s, 7-12 kHz, no TV": [
+   {
+    "duration_s": 32,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   },
+   {
+    "duration_s": 32,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   },
+   {
+    "duration_s": 32,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   }
+  ],
+  "0.1 m/s, 14-18 kHz, TV": [
+   {
+    "duration_s": 32,
+    "points_on_tv": 93,
+    "tv_covered": 0.87
+   },
+   {
+    "duration_s": 32,
+    "points_on_tv": 15,
+    "tv_covered": 0.27
+   },
+   {
+    "duration_s": 32,
+    "points_on_tv": 100,
+    "tv_covered": 0.63
+   }
+  ],
+  "0.1 m/s, 14-18 kHz, no TV": [
+   {
+    "duration_s": 32,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   },
+   {
+    "duration_s": 32,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   },
+   {
+    "duration_s": 32,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   }
+  ],
+  "0.05 m/s, 7-12 kHz, TV": [
+   {
+    "duration_s": 64,
+    "points_on_tv": 710,
+    "tv_covered": 1.0
+   },
+   {
+    "duration_s": 64,
+    "points_on_tv": 815,
+    "tv_covered": 1.0
+   },
+   {
+    "duration_s": 64,
+    "points_on_tv": 754,
+    "tv_covered": 1.0
+   }
+  ],
+  "0.05 m/s, 7-12 kHz, no TV": [
+   {
+    "duration_s": 64,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   },
+   {
+    "duration_s": 64,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   },
+   {
+    "duration_s": 64,
+    "points_on_tv": 0,
+    "tv_covered": 0.0
+   }
+  ],
+  "0.05 m/s, 14-18 kHz, TV": [
+   {
+    "duration_s": 64,
+    "points_on_tv": 320,
+    "tv_covered": 1.0
+   },
+   {
+    "duration_s": 64,
+    "points_on_tv": 385,
+    "tv_covered": 0.99
+   },
+   {
+    "duration_s": 64,
+    "points_on_tv": 336,
+    "tv_covered": 1.0
+   }
+  ],
+  "0.05 m/s, 14-18 kHz, no TV": [
+   {
+    "duration_s": 64,
+    "points_on_tv": 6,
+    "tv_covered": 0.07
+   },
+   {
+    "duration_s": 64,
+    "points_on_tv": 18,
+    "tv_covered": 0.17
+   },
+   {
+    "duration_s": 64,
+    "points_on_tv": 12,
+    "tv_covered": 0.1
+   }
+  ]
+ },
+ "wide, steady movement, longer window, 9 s": {
+  "duration_s": 111,
+  "noise_rms": 0.00127,
+  "antenna_m": 2.67,
+  "points": 20632,
+  "correct": 0.893,
+  "covered": 0.711,
+  "furniture": 0.381,
+  "tv": 0.0,
+  "objects": 0.05
+ }
+}
